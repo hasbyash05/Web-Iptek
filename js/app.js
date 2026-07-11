@@ -8,6 +8,29 @@ function debounce(fn, delay) {
     };
 }
 
+/* --- Helper: Otomatis Mengubah URL Foto (Termasuk Link Google Drive agar Tampil Tanpa Ribet) --- */
+function resolveImageUrl(url) {
+    const fallbackImg = (typeof UKM_DATA !== 'undefined' && UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.defaultImage)
+        ? UKM_DATA.fotoWebsite.defaultImage
+        : 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';
+
+    if (!url || typeof url !== 'string' || url.trim() === '') {
+        return fallbackImg;
+    }
+
+    let cleanUrl = url.trim();
+
+    // Deteksi jika pengguna menempel link Google Drive biasa:
+    const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|d\/)|docs\.google\.com\/file\/d\/)([a-zA-Z0-9_-]{25,})/;
+    const match = cleanUrl.match(driveRegex);
+    if (match && match[1]) {
+        // Gunakan Google Drive Thumbnail API beresolusi tinggi agar tidak error 403
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1200`;
+    }
+
+    return cleanUrl;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     renderProfilData();
@@ -242,7 +265,7 @@ function renderCarousel() {
     track.innerHTML = UKM_DATA.heroSlides.map((slide, idx) => `
         <div class="carousel-slide ${idx === currentSlideIndex ? 'active' : ''}">
             <div class="slide-bg">
-                <img src="${slide.image}" alt="" loading="lazy" aria-hidden="true">
+                <img src="${resolveImageUrl(slide.image)}" alt="" loading="lazy" aria-hidden="true" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <div class="slide-overlay"></div>
             </div>
             <div class="slide-content">
@@ -299,7 +322,7 @@ function renderSambutan(containerId) {
     sambutanGrid.innerHTML = `
         <div class="sambutan-card">
             <div class="sambutan-header">
-                <img src="${pembina.photo}" alt="${pembina.name}" class="sambutan-photo">
+                <img src="${resolveImageUrl(pembina.photo)}" alt="${pembina.name}" class="sambutan-photo" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <div class="sambutan-meta">
                     <h4>${pembina.name}</h4>
                     <span>${pembina.title}</span>
@@ -314,7 +337,7 @@ function renderSambutan(containerId) {
 
         <div class="sambutan-card">
             <div class="sambutan-header">
-                <img src="${ketua.photo}" alt="${ketua.name}" class="sambutan-photo">
+                <img src="${resolveImageUrl(ketua.photo)}" alt="${ketua.name}" class="sambutan-photo" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <div class="sambutan-meta">
                     <h4>${ketua.name}</h4>
                     <span>${ketua.title}</span>
@@ -335,23 +358,8 @@ function renderDepartemen() {
     const container = document.getElementById('departemenSubTabsContainer');
     if (!container || !UKM_DATA.departemen) return;
 
-    const unsplashPhotos = [
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1552581234-26160f608093?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-    ];
+    const fotoDep = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.departemen) ? UKM_DATA.fotoWebsite.departemen : {};
+    const fallbackImg = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.defaultImage) ? UKM_DATA.fotoWebsite.defaultImage : 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';
 
     container.innerHTML = UKM_DATA.departemen.map((dep, idx) => {
         const members = UKM_DATA.team.filter(m => m.division === dep.id);
@@ -361,30 +369,31 @@ function renderDepartemen() {
             cardsHtml = `
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${unsplashPhotos[0]}" alt="Ketua dan Wakil Ketua" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <img src="${resolveImageUrl(fotoDep.ketuaWakil || fallbackImg)}" alt="Ketua dan Wakil Ketua" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Ketua & Wakil Ketua</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${unsplashPhotos[1]}" alt="Sekretaris" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <img src="${resolveImageUrl(fotoDep.sekretaris || fallbackImg)}" alt="Sekretaris" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Sekretaris</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${unsplashPhotos[2]}" alt="Bendahara" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <img src="${resolveImageUrl(fotoDep.bendahara || fallbackImg)}" alt="Bendahara" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Bendahara</h3>
                 </div>
             `;
         } else {
+            const divisiImg = fotoDep[dep.id] || fallbackImg;
             cardsHtml = `
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${unsplashPhotos[(idx + 3) % unsplashPhotos.length]}" alt="${dep.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <img src="${resolveImageUrl(divisiImg)}" alt="${dep.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                 </div>
             `;
@@ -414,7 +423,7 @@ function renderHomeLatestArticles() {
     container.innerHTML = latestArticles.map(art => `
         <div class="article-card" style="cursor: pointer;" onclick="openArticleModal('${art.id}')">
             <div class="article-thumb">
-                <img src="${art.image}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+                <img src="${resolveImageUrl(art.image)}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <span class="article-badge">${art.category}</span>
             </div>
             <div class="article-content">
@@ -472,7 +481,7 @@ function renderArticles(category = 'all', searchKeyword = '') {
     articlesGrid.innerHTML = filtered.map(art => `
         <div class="article-card">
             <div class="article-thumb">
-                <img src="${art.image}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+                <img src="${resolveImageUrl(art.image)}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <span class="article-badge">${art.category}</span>
             </div>
             <div class="article-content">
@@ -554,7 +563,7 @@ function openArticleModal(articleId) {
             </div>
         </div>
         <div class="modal-article-image">
-            <img src="${article.image}" alt="${article.title}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+            <img src="${resolveImageUrl(article.image)}" alt="${article.title}" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
         </div>
         <div class="modal-article-text">
             ${article.content}
@@ -653,14 +662,7 @@ function initGoogleSheetsBlog() {
                         else if (h.includes("pdf") || h.includes("jurnal") || h.includes("unduh") || h.includes("berkas") || h.includes("file")) artObj.pdfUrl = val;
                         else if (h.includes("img") || h.includes("image") || h.includes("foto") || h.includes("gambar") || h.includes("photo") || h.includes("url") || h.includes("link") || h.includes("poster") || h.includes("thumb") || h.includes("dok") || h.includes("doc") || h.includes("pic") || h.includes("media")) {
                             if (val) {
-                                let imgUrl = val;
-                                if (imgUrl.includes("drive.google.com")) {
-                                    const match = imgUrl.match(/\/(?:file\/d\/|open\?id=|d\/)([a-zA-Z0-9_-]+)/);
-                                    if (match && match[1]) {
-                                        imgUrl = `https://drive.google.com/uc?export=view&id=${match[1]}`;
-                                    }
-                                }
-                                artObj.image = imgUrl;
+                                artObj.image = resolveImageUrl(val);
                             }
                         }
                         else if (h.includes("sum") || h.includes("ringkasan")) artObj.summary = val || artObj.summary;
