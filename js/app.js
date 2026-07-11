@@ -1,0 +1,925 @@
+// app.js - Logic & Interactivity for UKM IPTEK STIKES Semarang Website
+
+function debounce(fn, delay) {
+    let timer;
+    return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    renderProfilData();
+    initCarousel();
+    renderDepartemen();
+    renderArticles('all');
+    renderHomeLatestArticles();
+    initGoogleSheetsBlog();
+    initModalEvents();
+    initHeroImageSequence();
+    document.addEventListener('click', (e) => {
+        const ctaBtn = e.target.closest('[data-cta]');
+        if (ctaBtn) {
+            const fn = ctaBtn.dataset.cta.replace(/^switchTab\s*\(\s*['"](.+)['"]\s*\)$/, '$1');
+            if (fn && fn !== ctaBtn.dataset.cta) switchTab(fn);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        const readBtn = e.target.closest('[data-article-id]');
+        if (readBtn) openArticleModal(readBtn.dataset.articleId);
+    });
+
+    const initialTab = window.location.hash.replace('#', '') || 'home';
+    if (['home', 'profil', 'departemen', 'articles', 'kontak'].includes(initialTab)) {
+        switchTab(initialTab);
+    }
+});
+
+/* --- 1. Theme Controller --- */
+function initTheme() {
+    // Selalu gunakan mode terang (Light Mode) dan hapus setelan mode gelap
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.removeItem('ukm_theme');
+}
+
+/* --- 2. Navigation & SPA Tab Switching --- */
+function switchTab(tabId) {
+    // Hide all tab sections
+    const sections = document.querySelectorAll('.tab-section');
+    sections.forEach(sec => {
+        sec.classList.remove('active');
+    });
+
+    // Show selected section
+    const targetSection = document.getElementById(`tab-${tabId}`);
+    if (targetSection) {
+        targetSection.classList.add('active');
+        if (tabId === 'articles' && typeof renderArticles === 'function') {
+            renderArticles(typeof currentArticleCategory !== 'undefined' ? currentArticleCategory : 'all');
+        } else if (tabId === 'home' && typeof renderHomeLatestArticles === 'function') {
+            renderHomeLatestArticles();
+        }
+    }
+
+    if (typeof handleHeroSequenceTabChange === 'function') {
+        handleHeroSequenceTabChange(tabId);
+    }
+
+    // Update active nav link
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-tab') === tabId) {
+            link.classList.add('active');
+        }
+    });
+
+    // Update URL Hash without reload
+    history.pushState(null, null, `#${tabId}`);
+
+    // Close mobile menu if open
+    const navMenu = document.getElementById('navMenu');
+    navMenu.classList.remove('mobile-open');
+    const backdrop = document.getElementById('navBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+
+    // Scroll to top smoothly
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileMenu(open) {
+    const navMenu = document.getElementById('navMenu');
+    const backdrop = document.getElementById('navBackdrop');
+    const toggle = document.getElementById('mobileToggle');
+    const isOpen = typeof open === 'boolean' ? open : !navMenu.classList.contains('mobile-open');
+    navMenu.classList.toggle('mobile-open', isOpen);
+    if (backdrop) backdrop.classList.toggle('show', isOpen);
+    if (toggle) toggle.setAttribute('aria-expanded', isOpen);
+}
+
+// Close mobile menu on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const nav = document.getElementById('navMenu');
+        if (nav && nav.classList.contains('mobile-open')) toggleMobileMenu(false);
+    }
+});
+
+/* --- 2.5 Sub-tab switching for Profil --- */
+function switchSubTab(subTabId) {
+    document.querySelectorAll('.dropdown-menu a[data-subtab]').forEach(item => {
+        item.classList.toggle('active', item.dataset.subtab === subTabId);
+    });
+    document.querySelectorAll('.sub-tab-content').forEach(content => {
+        content.classList.toggle('active', content.id === `sub-${subTabId}`);
+    });
+}
+
+/* --- 2.6 Sub-tab switching for Departemen --- */
+function switchDepSubTab(depId) {
+    document.querySelectorAll('.dropdown-menu a[data-dep]').forEach(item => {
+        item.classList.toggle('active', item.dataset.dep === depId);
+    });
+    document.querySelectorAll('#departemenSubTabsContainer .sub-tab-content').forEach(content => {
+        content.classList.toggle('active', content.id === `dep-sub-${depId}`);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* --- 3. Render Profil Data (all sub-tabs) --- */
+function renderProfilData() {
+    const lbText = document.getElementById('latarBelakangText');
+    if (lbText) {
+        lbText.innerHTML = UKM_DATA.organization.pembukaan.replace(/\n/g, '<br>');
+    }
+
+    const identitas = document.getElementById('identitasOrg');
+    if (identitas) {
+        identitas.innerHTML = `
+            <div class="spec-row"><span class="spec-label">Nama Organisasi</span><span class="spec-value">${UKM_DATA.organization.name}</span></div>
+            <div class="spec-row"><span class="spec-label">Nama Lengkap</span><span class="spec-value">${UKM_DATA.organization.fullName}</span></div>
+            <div class="spec-row"><span class="spec-label">Didirikan</span><span class="spec-value">${UKM_DATA.organization.founded}</span></div>
+            <div class="spec-row"><span class="spec-label">Status</span><span class="spec-value">${UKM_DATA.organization.status}</span></div>
+            <div class="spec-row"><span class="spec-label">Kampus</span><span class="spec-value">${UKM_DATA.organization.campus}</span></div>
+        `;
+    }
+
+    const visiText = document.getElementById('visiText');
+    if (visiText) visiText.textContent = UKM_DATA.visiMisi.visi;
+
+    const tujuanList = document.getElementById('tujuanList');
+    if (tujuanList) {
+        tujuanList.innerHTML = UKM_DATA.visiMisi.tujuan.map((item, idx) => `
+            <div class="tujuan-editorial-item">
+                <span class="tujuan-num">0${idx + 1}.</span> <span>${item}</span>
+            </div>
+        `).join('');
+    }
+
+    const prinsipList = document.getElementById('prinsipList');
+    if (prinsipList) {
+        prinsipList.innerHTML = '';
+    }
+
+    const lambangList = document.getElementById('lambangList');
+    if (lambangList) {
+        lambangList.innerHTML = UKM_DATA.lambang.map((item, idx) => {
+            const text = typeof item === 'string' ? item : `${item.title}: ${item.description}`;
+            return `
+                <div class="lambang-editorial-item">
+                    <span class="lambang-num">${idx + 1}.</span>
+                    <span class="lambang-text">${text}</span>
+                </div>
+            `;
+        }).join('');
+    }
+}
+
+/* --- 4. Render & Filter Struktur Kepengurusan (Telah terintegrasi dalam renderDepartemen) --- */
+
+// Event delegation for filter buttons
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn[data-filter]');
+    if (!btn) return;
+    const container = btn.closest('.filter-container');
+    if (!container) return;
+    container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const val = btn.dataset.filter;
+    if (container.id === 'articleFilters') {
+        filterArticles(val);
+    } else {
+        filterTeam(val);
+    }
+});
+
+// AD/ART and Activities functions removed
+
+/* --- 7. Form Submission & Toast Feedback --- */
+function handleFormSubmit(event) {
+    event.preventDefault();
+
+    const senderName = document.getElementById('senderName').value;
+    const senderSubject = document.getElementById('senderSubject').value;
+
+    // Show Toast Notification
+    showToast(`Terima kasih, ${senderName}! Aspirasi Anda mengenai "${senderSubject}" telah terkirim.`);
+
+    // Reset Form
+    event.target.reset();
+}
+
+function showToast(message) {
+    const toast = document.getElementById('toastNotification');
+    const toastMsg = document.getElementById('toastMessage');
+
+    if (toast && toastMsg) {
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 4500);
+    }
+}
+
+/* --- 8. Feature Carousel / Slider (Inspired by UKMPP) --- */
+let currentSlideIndex = 0;
+let slideInterval = null;
+
+function initCarousel() {
+    renderCarousel();
+    startSlideInterval();
+}
+
+function renderCarousel() {
+    const track = document.getElementById('heroCarouselTrack');
+    const dotsContainer = document.getElementById('carouselDots');
+    if (!track || !dotsContainer || !UKM_DATA.heroSlides) return;
+
+    track.innerHTML = UKM_DATA.heroSlides.map((slide, idx) => `
+        <div class="carousel-slide ${idx === currentSlideIndex ? 'active' : ''}">
+            <div class="slide-bg">
+                <img src="${slide.image}" alt="" loading="lazy" aria-hidden="true">
+                <div class="slide-overlay"></div>
+            </div>
+            <div class="slide-content">
+                <span class="slide-badge"><i class="fa-solid fa-star"></i> ${slide.badge}</span>
+                <h3>${slide.title}</h3>
+                <h4>${slide.subtitle}</h4>
+                <p>${slide.description}</p>
+                <button class="btn btn-primary" data-cta="${slide.ctaAction}" style="margin-top: 1rem;">
+                    <span>${slide.ctaText}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+
+    dotsContainer.innerHTML = UKM_DATA.heroSlides.map((_, idx) => `
+        <span class="dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToCarouselSlide(${idx})"></span>
+    `).join('');
+}
+
+function startSlideInterval() {
+    if (slideInterval) clearInterval(slideInterval);
+    slideInterval = setInterval(() => {
+        nextCarouselSlide();
+    }, 6000);
+}
+
+function nextCarouselSlide() {
+    if (!UKM_DATA.heroSlides) return;
+    currentSlideIndex = (currentSlideIndex + 1) % UKM_DATA.heroSlides.length;
+    renderCarousel();
+    startSlideInterval();
+}
+
+function prevCarouselSlide() {
+    if (!UKM_DATA.heroSlides) return;
+    currentSlideIndex = (currentSlideIndex - 1 + UKM_DATA.heroSlides.length) % UKM_DATA.heroSlides.length;
+    renderCarousel();
+    startSlideInterval();
+}
+
+function goToCarouselSlide(index) {
+    currentSlideIndex = index;
+    renderCarousel();
+    startSlideInterval();
+}
+
+/* --- 9. Render Sambutan Pembina & Ketua --- */
+function renderSambutan(containerId) {
+    const sambutanGrid = document.getElementById(containerId);
+    if (!sambutanGrid || !UKM_DATA.sambutan) return;
+
+    const { pembina, ketua } = UKM_DATA.sambutan;
+    sambutanGrid.innerHTML = `
+        <div class="sambutan-card">
+            <div class="sambutan-header">
+                <img src="${pembina.photo}" alt="${pembina.name}" class="sambutan-photo">
+                <div class="sambutan-meta">
+                    <h4>${pembina.name}</h4>
+                    <span>${pembina.title}</span>
+                </div>
+            </div>
+            <div class="sambutan-quote">
+                <i class="fa-solid fa-quote-left quote-icon"></i>
+                <p><em>"${pembina.quote}"</em></p>
+            </div>
+            <p class="sambutan-message">${pembina.message}</p>
+        </div>
+
+        <div class="sambutan-card">
+            <div class="sambutan-header">
+                <img src="${ketua.photo}" alt="${ketua.name}" class="sambutan-photo">
+                <div class="sambutan-meta">
+                    <h4>${ketua.name}</h4>
+                    <span>${ketua.title}</span>
+                </div>
+            </div>
+            <div class="sambutan-quote">
+                <i class="fa-solid fa-quote-left quote-icon"></i>
+                <p><em>"${ketua.quote}"</em></p>
+            </div>
+            <p class="sambutan-message">${ketua.message}</p>
+        </div>
+    `;
+}
+
+/* --- 10. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
+/* --- 10. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
+function renderDepartemen() {
+    const container = document.getElementById('departemenSubTabsContainer');
+    if (!container || !UKM_DATA.departemen) return;
+
+    const unsplashPhotos = [
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1552581234-26160f608093?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
+    ];
+
+    container.innerHTML = UKM_DATA.departemen.map((dep, idx) => {
+        const members = UKM_DATA.team.filter(m => m.division === dep.id);
+
+        let cardsHtml = '';
+        if (dep.id === 'inti') {
+            cardsHtml = `
+                <div>
+                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
+                        <img src="${unsplashPhotos[0]}" alt="Ketua dan Wakil Ketua" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Ketua & Wakil Ketua</h3>
+                </div>
+
+                <div>
+                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
+                        <img src="${unsplashPhotos[1]}" alt="Sekretaris" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Sekretaris</h3>
+                </div>
+
+                <div>
+                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
+                        <img src="${unsplashPhotos[2]}" alt="Bendahara" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Bendahara</h3>
+                </div>
+            `;
+        } else {
+            cardsHtml = `
+                <div>
+                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
+                        <img src="${unsplashPhotos[(idx + 3) % unsplashPhotos.length]}" alt="${dep.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div id="dep-sub-${dep.id}" class="sub-tab-content ${idx === 0 ? 'active' : ''}">
+                <div class="editorial-hero" style="margin-bottom: ${dep.id === 'inti' ? '2.5rem' : '3.5rem'};">
+                    <h2 class="editorial-title">${dep.name}</h2>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 3.5rem; max-width: 900px; margin: 0 auto 4rem auto;">
+                    ${cardsHtml}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+/* --- 10.5. Render Home Latest Articles --- */
+function renderHomeLatestArticles() {
+    const container = document.getElementById('homeLatestArticlesGrid');
+    if (!container || !UKM_DATA.articles) return;
+
+    const latestArticles = UKM_DATA.articles.slice(0, 3);
+
+    container.innerHTML = latestArticles.map(art => `
+        <div class="article-card" style="cursor: pointer;" onclick="openArticleModal('${art.id}')">
+            <div class="article-thumb">
+                <img src="${art.image}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+                <span class="article-badge">${art.category}</span>
+            </div>
+            <div class="article-content">
+                <div class="article-meta">
+                    <span><i class="fa-regular fa-calendar"></i> ${art.date}</span>
+                    <span><i class="fa-regular fa-clock"></i> ${art.readTime}</span>
+                </div>
+                <h3 class="article-title">${art.title}</h3>
+                <p class="article-excerpt">${art.summary}</p>
+                <div class="article-footer" style="margin-top: auto;">
+                    <span class="article-author"><i class="fa-regular fa-user"></i> ${art.author}</span>
+                    <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-primary);">Baca &rarr;</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* --- 11. Render & Filter Artikel Ilmiah --- */
+let currentArticleCategory = 'all';
+
+function renderArticles(category = 'all', searchKeyword = '') {
+    const articlesGrid = document.getElementById('articlesGrid');
+    if (!articlesGrid || !UKM_DATA.articles) return;
+
+    currentArticleCategory = category;
+
+    // Filter by category
+    let filtered = UKM_DATA.articles;
+    if (category !== 'all') {
+        filtered = filtered.filter(art => art.category.toLowerCase() === category.toLowerCase());
+    }
+
+    // Filter by search keyword
+    if (searchKeyword.trim() !== '') {
+        const kw = searchKeyword.toLowerCase();
+        filtered = filtered.filter(art =>
+            art.title.toLowerCase().includes(kw) ||
+            art.summary.toLowerCase().includes(kw) ||
+            art.content.toLowerCase().includes(kw) ||
+            art.author.toLowerCase().includes(kw)
+        );
+    }
+
+    if (filtered.length === 0) {
+        articlesGrid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fa-solid fa-newspaper" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>Tidak ada artikel yang cocok dengan pencarian Anda.</p>
+            </div>
+        `;
+        return;
+    }
+
+    articlesGrid.innerHTML = filtered.map(art => `
+        <div class="article-card">
+            <div class="article-thumb">
+                <img src="${art.image}" alt="${art.title}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+                <span class="article-badge">${art.category}</span>
+            </div>
+            <div class="article-content">
+                <div class="article-meta">
+                    <span><i class="fa-regular fa-calendar"></i> ${art.date}</span>
+                    <span><i class="fa-regular fa-clock"></i> ${art.readTime}</span>
+                </div>
+                <h3 class="article-title">${art.title}</h3>
+                <p class="article-excerpt">${art.summary}</p>
+                <div class="article-footer">
+                    <span class="article-author"><i class="fa-regular fa-user"></i> ${art.author}</span>
+                    <button class="btn-read-more" data-article-id="${art.id}">Baca Selengkapnya &rarr;</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // Update filter button active states
+    document.querySelectorAll('#articles .filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+
+/* --- 13. Modal Events & Toast Notification --- */
+function initModalEvents() {
+    const modal = document.getElementById('articleModal');
+    if (!modal) return;
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.classList.contains('modal-close')) {
+            closeArticleModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) {
+            closeArticleModal();
+        }
+    });
+}
+
+function openArticleModal(articleId) {
+    const modal = document.getElementById('articleModal');
+    const body = document.getElementById('modalBody');
+    if (!modal || !body || !UKM_DATA.articles) return;
+
+    const article = UKM_DATA.articles.find(a => a.id === articleId);
+    if (!article) return;
+
+    const pdfBannerHtml = article.pdfUrl ? `
+        <div style="margin: 1.5rem 0; padding: 1.25rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <i class="fa-solid fa-file-pdf" style="font-size: 2.2rem; color: #ef4444;"></i>
+                <div>
+                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary); font-family: 'Outfit', sans-serif;">Dokumen PDF / Jurnal Ilmiah</h4>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">Klik tombol di samping untuk membaca atau mengunduh dokumen lengkap.</span>
+                </div>
+            </div>
+            <a href="${article.pdfUrl}" target="_blank" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; padding: 0.6rem 1.25rem;">
+                <i class="fa-solid fa-download"></i>
+                <span>Buka / Unduh PDF</span>
+            </a>
+        </div>
+    ` : '';
+
+    body.innerHTML = `
+        <div class="modal-article-header">
+            <span class="article-badge" style="position: static; display: inline-block; margin-bottom: 0.75rem;">${article.category}</span>
+            <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; line-height: 1.3;">${article.title}</h2>
+            <div class="article-meta" style="font-size: 0.9rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                <span><i class="fa-regular fa-user"></i> ${article.author}</span>
+                <span><i class="fa-regular fa-calendar"></i> ${article.date}</span>
+                <span><i class="fa-regular fa-clock"></i> ${article.readTime}</span>
+            </div>
+        </div>
+        <div class="modal-article-image">
+            <img src="${article.image}" alt="${article.title}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';">
+        </div>
+        <div class="modal-article-text">
+            ${article.content}
+            ${pdfBannerHtml}
+        </div>
+        <div class="modal-article-footer">
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Bagikan artikel:</span>
+                <button class="social-btn" onclick="shareArticleLink('${article.id}')" title="Salin Tautan" aria-label="Salin tautan artikel"><i class="fa-solid fa-link"></i></button>
+            </div>
+            <button class="btn btn-secondary" onclick="closeArticleModal()">
+                <i class="fa-solid fa-check"></i>
+                <span>Selesai Membaca</span>
+            </button>
+        </div>
+    `;
+
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeArticleModal() {
+    const modal = document.getElementById('articleModal');
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+}
+
+/* --- Helper: Share & Toast Notification --- */
+function showToast(message) {
+    const toast = document.getElementById('toastNotification');
+    const msgEl = document.getElementById('toastMessage');
+    if (!toast || !msgEl) {
+        alert(message);
+        return;
+    }
+    msgEl.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3500);
+}
+
+function shareArticleLink(articleId) {
+    const url = window.location.origin + window.location.pathname + '#articles';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+            showToast('Tautan artikel berhasil disalin ke clipboard!');
+        }).catch(() => {
+            showToast('Tautan artikel: ' + url);
+        });
+    } else {
+        showToast('Tautan artikel: ' + url);
+    }
+}
+
+/* --- 14. Google Sheets Blog Auto-Sync --- */
+function initGoogleSheetsBlog() {
+    if (typeof GOOGLE_SHEETS_CSV_URL === 'undefined' || !GOOGLE_SHEETS_CSV_URL || GOOGLE_SHEETS_CSV_URL.trim() === '') return;
+
+    // Gunakan timestamp untuk mencegah browser menyimpan cache lama (Cache Busting)
+    const noCacheUrl = GOOGLE_SHEETS_CSV_URL + (GOOGLE_SHEETS_CSV_URL.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
+
+    fetch(noCacheUrl, { cache: 'no-store' })
+        .then(response => response.text())
+        .then(csvText => {
+            const rows = parseCSV(csvText);
+            if (rows && rows.length > 1) {
+                const headers = rows[0].map(h => h.trim().toLowerCase());
+                const newArticles = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row || !row.join('').trim()) continue;
+
+                    const artObj = {
+                        id: "gs-" + i,
+                        title: "",
+                        category: "Berita UKM",
+                        author: "Tim UKM IPTEK",
+                        date: "Baru rilis",
+                        readTime: "3 menit",
+                        image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80",
+                        summary: "",
+                        content: "",
+                        pdfUrl: ""
+                    };
+
+                    headers.forEach((h, idx) => {
+                        const val = (row[idx] || "").trim();
+                        if (h.includes("title") || h.includes("judul")) artObj.title = val;
+                        else if (h.includes("cat") || h.includes("kategori")) artObj.category = val || artObj.category;
+                        else if (h.includes("auth") || h.includes("penulis")) artObj.author = val || artObj.author;
+                        else if (h.includes("date") || h.includes("tanggal")) artObj.date = val || artObj.date;
+                        else if (h.includes("time") || h.includes("waktu")) artObj.readTime = val || artObj.readTime;
+                        else if (h.includes("pdf") || h.includes("jurnal") || h.includes("unduh") || h.includes("berkas") || h.includes("file")) artObj.pdfUrl = val;
+                        else if (h.includes("img") || h.includes("image") || h.includes("foto") || h.includes("gambar") || h.includes("photo") || h.includes("url") || h.includes("link") || h.includes("poster") || h.includes("thumb") || h.includes("dok") || h.includes("doc") || h.includes("pic") || h.includes("media")) {
+                            if (val) {
+                                let imgUrl = val;
+                                if (imgUrl.includes("drive.google.com")) {
+                                    const match = imgUrl.match(/\/(?:file\/d\/|open\?id=|d\/)([a-zA-Z0-9_-]+)/);
+                                    if (match && match[1]) {
+                                        imgUrl = `https://drive.google.com/uc?export=view&id=${match[1]}`;
+                                    }
+                                }
+                                artObj.image = imgUrl;
+                            }
+                        }
+                        else if (h.includes("sum") || h.includes("ringkasan")) artObj.summary = val || artObj.summary;
+                        else if (h.includes("cont") || h.includes("isi") || h.includes("artikel") || h.includes("body")) artObj.content = `<p>${val.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')}</p>`;
+                    });
+
+                    if (!artObj.summary && artObj.content) {
+                        const plainText = artObj.content.replace(/<[^>]*>?/gm, '');
+                        artObj.summary = plainText.substring(0, 120) + '...';
+                    }
+
+                    if (artObj.title) newArticles.push(artObj);
+                }
+
+                if (newArticles.length > 0) {
+                    // Filter artikel statis agar tidak duplikat dengan artikel otomatis Google Sheets
+                    const staticArticles = UKM_DATA.articles.filter(a => !a.id.startsWith("gs-"));
+                    UKM_DATA.articles = [...newArticles, ...staticArticles];
+                    if (typeof currentArticleCategory !== 'undefined') {
+                        renderArticles(currentArticleCategory);
+                    } else {
+                        renderArticles('all');
+                    }
+                }
+            }
+        })
+        .catch(err => console.log("Gagal memuat artikel dari Google Sheets:", err));
+}
+
+function parseCSV(str) {
+    const arr = [];
+    let quote = false;
+    let col = 0, row = 0;
+    for (let c = 0; c < str.length; c++) {
+        let cc = str[c], nc = str[c + 1];
+        arr[row] = arr[row] || [];
+        arr[row][col] = arr[row][col] || '';
+
+        if (cc == '"' && quote && nc == '"') { arr[row][col] += cc; ++c; continue; }
+        if (cc == '"') { quote = !quote; continue; }
+        if (cc == ',' && !quote) { ++col; continue; }
+        if (cc == '\r' && nc == '\n' && !quote) { ++row; col = 0; ++c; continue; }
+        if (cc == '\n' && !quote) { ++row; col = 0; continue; }
+        if (cc == '\r' && !quote) { ++row; col = 0; continue; }
+        arr[row][col] += cc;
+    }
+    return arr;
+}
+
+/* --- Hero Image Sequence (Canvas Scrollytelling) --- */
+let heroSequenceState = {
+    isTracking: false,
+    animationFrameId: null,
+    currentFrameIndex: 0,
+    targetFrameIndex: 0,
+    exactFrame: 0,
+    frames: [],
+    loadedCount: 0,
+    totalFrames: 105,
+    canvas: null,
+    ctx: null,
+    heroSection: null
+};
+
+function initHeroImageSequence() {
+    const canvas = document.getElementById('heroSequenceCanvas');
+    const heroSection = document.getElementById('minimalHero');
+    if (!canvas || !heroSection) return;
+
+    heroSequenceState.canvas = canvas;
+    heroSequenceState.ctx = canvas.getContext('2d');
+    heroSequenceState.heroSection = heroSection;
+    heroSequenceState.frames = new Array(heroSequenceState.totalFrames);
+
+    const getFramePath = (index) => {
+        const num = String(index + 1).padStart(3, '0');
+        return `Sequance/ezgif-frame-${num}.jpg`;
+    };
+
+    const resizeCanvas = () => {
+        const width = heroSection.clientWidth || window.innerWidth;
+        const height = heroSection.clientHeight || (window.innerHeight - 60);
+        if (width === 0 || height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            heroSequenceState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            renderFrame(heroSequenceState.currentFrameIndex);
+        }
+    };
+
+    const renderFrame = (index) => {
+        const img = heroSequenceState.frames[index];
+        if (!img || !img.complete || img.naturalWidth === 0) {
+            // If exact target frame isn't loaded yet during rapid scrolling, fallback to nearest loaded frame
+            let bestIndex = index;
+            for (let offset = 1; offset < 30; offset++) {
+                if (heroSequenceState.frames[index - offset] && heroSequenceState.frames[index - offset].complete && heroSequenceState.frames[index - offset].naturalWidth > 0) {
+                    bestIndex = index - offset;
+                    break;
+                }
+                if (heroSequenceState.frames[index + offset] && heroSequenceState.frames[index + offset].complete && heroSequenceState.frames[index + offset].naturalWidth > 0) {
+                    bestIndex = index + offset;
+                    break;
+                }
+            }
+            const backupImg = heroSequenceState.frames[bestIndex];
+            if (!backupImg || !backupImg.complete || backupImg.naturalWidth === 0) return;
+            drawImgToCanvas(backupImg);
+            return;
+        }
+        drawImgToCanvas(img);
+    };
+
+    const drawImgToCanvas = (img) => {
+        const width = heroSection.clientWidth || window.innerWidth;
+        const height = heroSection.clientHeight || (window.innerHeight - 60);
+        heroSequenceState.ctx.clearRect(0, 0, width, height);
+
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const canvasRatio = width / height;
+        let drawWidth, drawHeight, startX, startY;
+
+        if (canvasRatio > imgRatio) {
+            drawWidth = width;
+            drawHeight = width / imgRatio;
+            startX = 0;
+            startY = (height - drawHeight) / 2;
+        } else {
+            drawHeight = height;
+            drawWidth = height * imgRatio;
+            startX = (width - drawWidth) / 2;
+            startY = 0;
+        }
+
+        heroSequenceState.ctx.drawImage(img, startX, startY, drawWidth, drawHeight);
+    };
+
+    const updateScrollTarget = () => {
+        const wrapper = document.getElementById('heroSequenceWrapper');
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = wrapper ? Math.max(1, wrapper.offsetHeight - window.innerHeight) : (heroSection.offsetHeight || (window.innerHeight - 60));
+        const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+        heroSequenceState.targetFrameIndex = Math.round(progress * (heroSequenceState.totalFrames - 1));
+    };
+
+    const animate = () => {
+        if (!heroSequenceState.isTracking) return;
+
+        // Smooth LERP (Linear Interpolation) damping for fluid cinematic frame transition on scroll
+        const diff = heroSequenceState.targetFrameIndex - heroSequenceState.exactFrame;
+        if (Math.abs(diff) > 0.05) {
+            heroSequenceState.exactFrame += diff * 0.18;
+            const frameToRender = Math.round(heroSequenceState.exactFrame);
+            if (frameToRender !== heroSequenceState.currentFrameIndex) {
+                heroSequenceState.currentFrameIndex = Math.min(heroSequenceState.totalFrames - 1, Math.max(0, frameToRender));
+                renderFrame(heroSequenceState.currentFrameIndex);
+            }
+        } else if (heroSequenceState.currentFrameIndex !== heroSequenceState.targetFrameIndex) {
+            heroSequenceState.currentFrameIndex = heroSequenceState.targetFrameIndex;
+            heroSequenceState.exactFrame = heroSequenceState.targetFrameIndex;
+            renderFrame(heroSequenceState.currentFrameIndex);
+        }
+
+        heroSequenceState.animationFrameId = requestAnimationFrame(animate);
+    };
+
+    const startTracking = () => {
+        if (!heroSequenceState.isTracking && heroSequenceState.loadedCount > 0) {
+            heroSequenceState.isTracking = true;
+            updateScrollTarget();
+            heroSequenceState.animationFrameId = requestAnimationFrame(animate);
+        }
+    };
+
+    const stopTracking = () => {
+        heroSequenceState.isTracking = false;
+        if (heroSequenceState.animationFrameId) {
+            cancelAnimationFrame(heroSequenceState.animationFrameId);
+            heroSequenceState.animationFrameId = null;
+        }
+    };
+
+    heroSequenceState.startTracking = startTracking;
+    heroSequenceState.stopTracking = stopTracking;
+    heroSequenceState.resizeCanvas = resizeCanvas;
+    heroSequenceState.updateScrollTarget = updateScrollTarget;
+
+    // Load frame 1 immediately for instant display
+    const firstImg = new Image();
+    firstImg.src = getFramePath(0);
+    firstImg.onload = () => {
+        heroSequenceState.frames[0] = firstImg;
+        heroSequenceState.loadedCount++;
+        resizeCanvas();
+        renderFrame(0);
+        startTracking();
+        preloadRemainingFrames();
+    };
+
+    const preloadRemainingFrames = () => {
+        for (let i = 1; i < heroSequenceState.totalFrames; i++) {
+            const img = new Image();
+            img.src = getFramePath(i);
+            img.onload = () => {
+                heroSequenceState.frames[i] = img;
+                heroSequenceState.loadedCount++;
+                // If we are sitting on a target frame that just finished loading, re-render
+                if (i === heroSequenceState.currentFrameIndex) {
+                    renderFrame(i);
+                }
+            };
+            img.onerror = () => {
+                if (i < heroSequenceState.totalFrames) {
+                    heroSequenceState.totalFrames = i;
+                }
+            };
+        }
+    };
+
+    window.addEventListener('scroll', () => {
+        if (heroSequenceState.isTracking) {
+            updateScrollTarget();
+        }
+    }, { passive: true });
+
+    window.addEventListener('resize', debounce(() => {
+        if (heroSequenceState.resizeCanvas) {
+            heroSequenceState.resizeCanvas();
+            updateScrollTarget();
+        }
+    }, 150));
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const homeTab = document.getElementById('tab-home');
+                    if (homeTab && homeTab.classList.contains('active')) {
+                        startTracking();
+                    }
+                } else {
+                    stopTracking();
+                }
+            });
+        }, { threshold: 0.05 });
+        const wrapper = document.getElementById('heroSequenceWrapper');
+        observer.observe(wrapper || heroSection);
+    }
+}
+
+function handleHeroSequenceTabChange(tabId) {
+    if (!heroSequenceState.canvas) return;
+    if (tabId === 'home') {
+        if (heroSequenceState.resizeCanvas) heroSequenceState.resizeCanvas();
+        if (heroSequenceState.startTracking) heroSequenceState.startTracking();
+    } else {
+        if (heroSequenceState.stopTracking) heroSequenceState.stopTracking();
+    }
+}
