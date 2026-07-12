@@ -67,6 +67,9 @@ Aplikasi ini dibangun menggunakan pendekatan **Zero-Dependency Native Architectu
 ```text
 web/
 ├── index.html                  # Halaman utama aplikasi (SPA Layout & SEO Injection)
+├── favicon.ico                 # Ikon situs web statis (32x32 / ICO standar browser)
+├── favicon-48.png              # Ikon resolusi 48x48px sesuai standar Google Search
+├── favicon-192.png             # Ikon resolusi 192x192px (High-res & PWA Apple Touch)
 ├── sitemap.xml                 # Peta struktur URL untuk Google Search Console
 ├── robots.txt                  # Instruksi perayapan crawler mesin pencari
 ├── googleff3343923ee5fbfb.html # File verifikasi kepemilikan domain Google Search Console

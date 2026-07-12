@@ -5,37 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UKM IPTEK - Sekolah Tinggi Ilmu Kesehatan Semarang</title>
-    <!-- Favicon / Web Icon -->
-    <link rel="icon" id="favicon-icon" href="img/logo.jpg" type="image/jpeg">
-    <link rel="shortcut icon" id="favicon-shortcut" href="img/logo.jpg" type="image/jpeg">
-    <script>
-        window.addEventListener('DOMContentLoaded', function () {
-            var img = new Image();
-            img.src = 'img/logo.jpg';
-            img.onload = function () {
-                var canvas = document.createElement('canvas');
-                var size = 128;
-                canvas.width = size;
-                canvas.height = size;
-                var ctx = canvas.getContext('2d');
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.clip();
-                ctx.drawImage(img, 0, 0, size, size);
-                try {
-                    var dataUrl = canvas.toDataURL('image/png');
-                    var oldIcons = document.querySelectorAll('link[rel*="icon"]');
-                    oldIcons.forEach(function (i) { i.parentNode.removeChild(i); });
-                    var link = document.createElement('link');
-                    link.rel = 'icon';
-                    link.type = 'image/png';
-                    link.href = dataUrl;
-                    document.head.appendChild(link);
-                } catch (e) { console.error(e); }
-            };
-        });
-    </script>
+    <!-- Favicon / Web Icon (Standar Google Search 48x48 & 192x192) -->
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
     <meta name="description"
         content="Website Resmi Unit Kegiatan Mahasiswa Ilmu Pengetahuan dan Teknologi (UKM IPTEK) STIKES Semarang Periode 2025-2026. BERSINERGI, CERDAS, BERKUALITAS.">
     <meta name="keywords"
