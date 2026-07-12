@@ -5,11 +5,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UKM IPTEK - Sekolah Tinggi Ilmu Kesehatan Semarang</title>
-    <!-- Favicon / Web Icon (Standar Google Search 48x48 & 192x192) -->
+    <!-- Favicon / Web Icon Bulat Transparan (Standar Google Search & Browser) -->
     <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="icon" id="static-favicon-48" type="image/png" sizes="48x48" href="favicon-48.png">
+    <link rel="icon" id="static-favicon-192" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
+    <script>
+        // Skrip hybrid memastikan favicon tab browser selalu bulat sempurna seketika
+        window.addEventListener('DOMContentLoaded', () => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const size = 192;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                ctx.drawImage(img, 0, 0, size, size);
+                const circleFaviconUrl = canvas.toDataURL('image/png');
+                let favIcon = document.querySelector('link[rel="icon"][sizes="192x192"]');
+                if (favIcon) favIcon.href = circleFaviconUrl;
+            };
+            img.src = 'img/logo.jpg';
+        });
+    </script>
+
     <meta name="description"
         content="Website Resmi Unit Kegiatan Mahasiswa Ilmu Pengetahuan dan Teknologi (UKM IPTEK) STIKES Semarang Periode 2025-2026. BERSINERGI, CERDAS, BERKUALITAS.">
     <meta name="keywords"
