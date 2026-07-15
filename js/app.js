@@ -138,7 +138,10 @@ window.closeNavOverlay = function (force = false, e = null) {
         return;
     }
     const overlay = document.getElementById("navOverlay");
-    if (overlay) overlay.classList.remove("active");
+    if (overlay) {
+        overlay.classList.remove("active");
+        document.querySelectorAll('.nav-accordion-group.open').forEach(g => g.classList.remove('open'));
+    }
 };
 
 window.navigateToTab = function (pageId, subTabId = null, depId = null) {
@@ -150,6 +153,19 @@ window.navigateToTab = function (pageId, subTabId = null, depId = null) {
     if (depId) {
         setTimeout(() => switchDepSubTab(depId), 50);
     }
+};
+
+window.toggleNavAccordion = function (id) {
+    const group = document.getElementById('accordion-' + id)?.closest('.nav-accordion-group');
+    if (!group) return;
+    
+    document.querySelectorAll('.nav-accordion-group.open').forEach(item => {
+        if (item !== group) {
+            item.classList.remove('open');
+        }
+    });
+    
+    group.classList.toggle('open');
 };
 
 // Close overlay on Escape key

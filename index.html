@@ -123,8 +123,60 @@
                     <div class="nav-left-group">
                         <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Jelajahi Web</span>
                         <div class="nav-overlay-item" onclick="navigateToTab('home')">Beranda</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('profil')">Tentang</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('departemen')">Departemen</div>
+                        
+                        <!-- Accordion: Tentang -->
+                        <div class="nav-accordion-group">
+                            <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('profil')">
+                                <span>Tentang</span>
+                                <i class="fa-solid fa-chevron-down accordion-icon" id="icon-profil"></i>
+                            </div>
+                            <div class="nav-accordion-body" id="accordion-profil">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'latar-belakang')">
+                                    <i class="fa-solid fa-angle-right sub-icon"></i> Latar Belakang
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'visi-misi')">
+                                    <i class="fa-solid fa-angle-right sub-icon"></i> Status Organisasi & Tujuan
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'arti-lambang')">
+                                    <i class="fa-solid fa-angle-right sub-icon"></i> Arti Lambang
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accordion: Departemen -->
+                        <div class="nav-accordion-group">
+                            <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('departemen')">
+                                <span>Departemen</span>
+                                <i class="fa-solid fa-chevron-down accordion-icon" id="icon-departemen"></i>
+                            </div>
+                            <div class="nav-accordion-body" id="accordion-departemen">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'inti')">
+                                    <i class="fa-solid fa-layer-group sub-icon"></i> Semua / Struktur Utama
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'pembina')">
+                                    <i class="fa-solid fa-user-tie sub-icon"></i> Pembina
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'inti')">
+                                    <i class="fa-solid fa-users sub-icon"></i> Pengurus Inti (Ketua, Wakil, dll)
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'operasional')">
+                                    <i class="fa-solid fa-gears sub-icon"></i> Operasional
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'kominfo')">
+                                    <i class="fa-solid fa-laptop-code sub-icon"></i> Komunikasi & Informasi
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'perlengkapan')">
+                                    <i class="fa-solid fa-toolbox sub-icon"></i> Perlengkapan
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'humas')">
+                                    <i class="fa-solid fa-bullhorn sub-icon"></i> Humas
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'anggota')">
+                                    <i class="fa-solid fa-id-card sub-icon"></i> Anggota
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="nav-overlay-item" onclick="navigateToTab('articles')">Artikel</div>
                         <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak</div>
                     </div>

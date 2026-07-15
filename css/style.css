@@ -490,6 +490,89 @@ select {
   transform: translateX(8px);
 }
 
+.nav-accordion-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  user-select: none;
+}
+
+.accordion-icon {
+  font-size: 1.4rem;
+  color: var(--text-secondary);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.nav-accordion-header:hover .accordion-icon {
+  color: var(--accent-primary);
+}
+
+.nav-accordion-group.open .accordion-icon {
+  transform: rotate(180deg);
+  color: var(--accent-primary);
+}
+
+.nav-accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, margin-top 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 20px;
+  border-left: 3px solid rgba(220, 224, 230, 0.6);
+  margin-left: 8px;
+}
+
+[data-theme="dark"] .nav-accordion-body {
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav-accordion-group.open .nav-accordion-body {
+  max-height: 500px;
+  opacity: 1;
+  margin-top: 14px;
+  margin-bottom: 10px;
+}
+
+.nav-sub-item {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: color 0.2s ease, transform 0.2s ease;
+  font-family: "Outfit", "Inter", sans-serif;
+}
+
+.nav-sub-item:hover {
+  color: var(--accent-primary);
+  transform: translateX(6px);
+}
+
+.nav-sub-item .sub-icon {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+  width: 20px;
+  text-align: center;
+}
+
+.nav-sub-item:hover .sub-icon {
+  color: var(--accent-primary);
+}
+
 .nav-small-item {
   font-size: 0.95rem;
   color: var(--text-secondary);
@@ -542,8 +625,17 @@ select {
     margin-bottom: 0;
   }
 
-  .nav-overlay-item {
+  .nav-overlay-item,
+  .nav-accordion-header {
     font-size: 1.85rem;
+  }
+
+  .accordion-icon {
+    font-size: 1.2rem;
+  }
+
+  .nav-sub-item {
+    font-size: 1.05rem;
   }
 
   .close-btn {
