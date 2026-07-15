@@ -62,10 +62,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* --- 1. Theme Controller --- */
 function initTheme() {
-    // Selalu gunakan mode terang (Light Mode) dan hapus setelan mode gelap
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('ukm_theme');
 }
+
+window.toggleTheme = function () {};
 
 /* --- 2. Navigation & SPA Tab Switching --- */
 function switchTab(tabId) {
@@ -104,51 +105,112 @@ function switchTab(tabId) {
 
     // Close mobile menu if open
     const navMenu = document.getElementById('navMenu');
-    navMenu.classList.remove('mobile-open');
+    if (navMenu) navMenu.classList.remove('mobile-open');
     const backdrop = document.getElementById('navBackdrop');
     if (backdrop) backdrop.classList.remove('show');
+
+    if (typeof window.closeNavOverlay === 'function') {
+        window.closeNavOverlay(true);
+    }
 
     // Scroll to top smoothly
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function toggleMobileMenu(open) {
-    const navMenu = document.getElementById('navMenu');
-    const backdrop = document.getElementById('navBackdrop');
-    const toggle = document.getElementById('mobileToggle');
-    const isOpen = typeof open === 'boolean' ? open : !navMenu.classList.contains('mobile-open');
-    navMenu.classList.toggle('mobile-open', isOpen);
-    if (backdrop) backdrop.classList.toggle('show', isOpen);
-    if (toggle) toggle.setAttribute('aria-expanded', isOpen);
-}
+const isTouchOrCoarsePointer = () => {
+    return "ontouchstart" in window || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+};
 
-// Close mobile menu on Escape key
+window.openNavOverlay = function (e = null) {
+    if (e && e.type === "mouseenter" && isTouchOrCoarsePointer()) {
+        return;
+    }
+    const overlay = document.getElementById("navOverlay");
+    if (!overlay) return;
+    overlay.classList.add("active");
+    window.navOverlayOpenedAt = Date.now();
+};
+
+window.closeNavOverlay = function (force = false, e = null) {
+    if (!force && e && e.type === "mousemove" && isTouchOrCoarsePointer()) {
+        return;
+    }
+    if (
+        !force &&
+        window.navOverlayOpenedAt &&
+        Date.now() - window.navOverlayOpenedAt < 500
+    ) {
+        return;
+    }
+    const overlay = document.getElementById("navOverlay");
+    if (overlay) {
+        overlay.classList.remove("active");
+        document.querySelectorAll('.nav-accordion-group.open').forEach(g => g.classList.remove('open'));
+    }
+};
+
+window.navigateToTab = function (pageId, subTabId = null, depId = null) {
+    window.closeNavOverlay(true);
+
+    if (subTabId) {
+        switchSubTab(subTabId, true);
+    } else if (pageId === 'profil') {
+        switchSubTab('latar-belakang', true);
+    }
+
+    if (depId) {
+        switchDepSubTab(depId, true);
+    } else if (pageId === 'departemen') {
+        switchDepSubTab('inti', true);
+    }
+
+    switchTab(pageId);
+};
+
+window.toggleNavAccordion = function (id) {
+    const group = document.getElementById('accordion-' + id)?.closest('.nav-accordion-group');
+    if (!group) return;
+    
+    document.querySelectorAll('.nav-accordion-group.open').forEach(item => {
+        if (item !== group) {
+            item.classList.remove('open');
+        }
+    });
+    
+    group.classList.toggle('open');
+};
+
+// Close overlay on Escape key
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        const nav = document.getElementById('navMenu');
-        if (nav && nav.classList.contains('mobile-open')) toggleMobileMenu(false);
+        window.closeNavOverlay(true);
     }
 });
 
 /* --- 2.5 Sub-tab switching for Profil --- */
-function switchSubTab(subTabId) {
+function switchSubTab(subTabId, skipScroll = false) {
     document.querySelectorAll('.dropdown-menu a[data-subtab]').forEach(item => {
         item.classList.toggle('active', item.dataset.subtab === subTabId);
     });
-    document.querySelectorAll('.sub-tab-content').forEach(content => {
+    document.querySelectorAll('#tab-profil .sub-tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `sub-${subTabId}`);
     });
+    if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 /* --- 2.6 Sub-tab switching for Departemen --- */
-function switchDepSubTab(depId) {
+function switchDepSubTab(depId, skipScroll = false) {
     document.querySelectorAll('.dropdown-menu a[data-dep]').forEach(item => {
         item.classList.toggle('active', item.dataset.dep === depId);
     });
     document.querySelectorAll('#departemenSubTabsContainer .sub-tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `dep-sub-${depId}`);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 /* --- 3. Render Profil Data (all sub-tabs) --- */

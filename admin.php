@@ -1,10 +1,19 @@
 <?php
 session_start();
 
+// Inisialisasi CSRF Security Token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrf_token = $_SESSION['csrf_token'];
+
 // ============================================================================
-// KONFIGURASI LOGIN ADMIN
+// KONFIGURASI KEAMANAN & PASSWORD ADMIN (Hashed & Constant-Time Verified)
 // ============================================================================
-$ADMIN_PASSWORD = 'iptekjaya';
+// Password default saat ini: 'iptekjaya'
+// Disimpan dalam bentuk Hash SHA-256 agar tidak terbaca plaintext di source code.
+// Jika ingin mengganti password, ganti nilai hash di bawah dengan hasil: hash('sha256', 'password_baru')
+$ADMIN_PASSWORD_HASH = '47e38db0dcff31ee7b6058d84429eec014b281f6d9006ee788ecf5ef7df62058'; // SHA-256 dari 'iptekjaya'
 // ============================================================================
 
 // Handle Logout
@@ -14,24 +23,62 @@ if (isset($_GET['logout'])) {
     exit;
 }
 
-// Handle Login
+// Handle Login (Dilengkapi Anti Brute-Force & Verifikasi CSRF Token)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'login') {
-    if ($_POST['password'] === $ADMIN_PASSWORD) {
-        $_SESSION['logged_in'] = true;
-        header("Location: admin.php");
-        exit;
+    // 1. Verifikasi CSRF Token
+    $submitted_token = $_POST['csrf_token'] ?? '';
+    if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
+        $login_error = "Serangan CSRF terdeteksi atau sesi kadaluarsa! Silakan muat ulang halaman.";
+    }
+    // 2. Cek status blokir Anti Brute-Force
+    else if (isset($_SESSION['lockout_time']) && time() < $_SESSION['lockout_time']) {
+        $remaining_minutes = ceil(($_SESSION['lockout_time'] - time()) / 60);
+        $login_error = "Terlalu banyak percobaan login gagal! Akun dikunci sementara demi keamanan. Silakan coba lagi dalam " . $remaining_minutes . " menit.";
     } else {
-        $login_error = "Password salah!";
+        // Reset waktu lockout jika masa blokir sudah terlewati
+        if (isset($_SESSION['lockout_time']) && time() >= $_SESSION['lockout_time']) {
+            unset($_SESSION['lockout_time']);
+            $_SESSION['login_attempts'] = 0;
+        }
+
+        // 3. Verifikasi Password dengan waktu konstan (hash_equals / password_verify) anti Timing Attack
+        $input_hash = hash('sha256', $_POST['password'] ?? '');
+        $is_valid_password = hash_equals($ADMIN_PASSWORD_HASH, $input_hash) || password_verify($_POST['password'] ?? '', $ADMIN_PASSWORD_HASH);
+
+        if ($is_valid_password) {
+            $_SESSION['logged_in'] = true;
+            $_SESSION['login_attempts'] = 0;
+            unset($_SESSION['lockout_time']);
+            header("Location: admin.php");
+            exit;
+        } else {
+            $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
+            if ($_SESSION['login_attempts'] >= 5) {
+                $_SESSION['lockout_time'] = time() + (15 * 60); // Blokir 15 menit
+                $login_error = "Terlalu banyak percobaan gagal (5x)! Akses login diblokir selama 15 menit demi melindungi sistem dari serangan Brute-Force.";
+            } else {
+                $sisa_coba = 5 - $_SESSION['login_attempts'];
+                $login_error = "Password salah! Sisa percobaan login Anda: " . $sisa_coba . " kali sebelum dikunci.";
+            }
+        }
     }
 }
 
-// Handle Save Data (AJAX POST)
+// Handle Save Data (AJAX POST) dengan verifikasi sesi dan CSRF Token
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save') {
     header('Content-Type: application/json');
     if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
         echo json_encode(["status" => "error", "message" => "Sesi habis, silakan login ulang."]);
         exit;
     }
+    
+    // Verifikasi CSRF Token untuk proteksi AJAX Save
+    $submitted_token = $_POST['csrf_token'] ?? '';
+    if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
+        echo json_encode(["status" => "error", "message" => "Serangan CSRF terdeteksi atau token sesi tidak valid. Silakan muat ulang halaman."]);
+        exit;
+    }
+
     $js_content = $_POST['js_content'] ?? '';
     if (empty($js_content)) {
         echo json_encode(["status" => "error", "message" => "Data kosong!"]);
@@ -60,7 +107,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <!-- GAYA UTAMA WEBSITE AGAR TAMPILAN SAMA PERSIS -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?php echo time(); ?>">
     
     <?php if ($is_logged_in): ?>
     <script src="js/data.js?v=<?php echo time(); ?>"></script>
@@ -144,7 +191,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     
     <!-- HEADER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <header>
-        <nav class="navbar scrolled" style="box-shadow: var(--shadow-sm);">
+        <nav class="navbar">
             <div class="nav-brand" style="cursor: default;">
                 <div class="brand-icon">
                     <img src="img/logo.jpg" alt="Logo UKM IPTEK" class="brand-logo-img">
@@ -156,17 +203,32 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 </div>
             </div>
 
-            <ul class="nav-menu" style="display:flex;">
-                <li class="nav-item">
-                    <a href="index.html" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Lihat Website</a>
-                </li>
-                <?php if ($is_logged_in): ?>
-                <li class="nav-item">
-                    <a href="?logout=true" class="nav-link" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </li>
-                <?php endif; ?>
-            </ul>
+            <div class="nav-actions">
+                <button class="menu-btn" id="menuBtn" onmouseenter="openNavOverlay(event)" onclick="openNavOverlay(event)" aria-label="Buka menu navigasi" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <line x1="3" y1="18" x2="21" y2="18" />
+                    </svg>
+                </button>
+            </div>
         </nav>
+
+        <!-- Monitorr-Daya Solid Nav Dropdown Overlay for Admin -->
+        <div id="navOverlay" class="nav-dropdown-overlay" onmousemove="closeNavOverlay(false, event)" onclick="closeNavOverlay(true)">
+            <button class="close-btn" onclick="closeNavOverlay(true)" aria-label="Tutup menu" type="button">&times;</button>
+            <div class="nav-overlay-content" onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
+                <div class="nav-overlay-inner">
+                    <div class="nav-left-group">
+                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Menu Admin CMS</span>
+                        <div class="nav-overlay-item" onclick="window.location.href='index.html'">Lihat Website Publik</div>
+                        <?php if ($is_logged_in): ?>
+                        <div class="nav-overlay-item" onclick="window.location.href='?logout=true'" style="color: #ef4444;">Keluar (Logout)</div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
 
     <main id="main-content" style="padding-top: 3.5rem;">
@@ -185,6 +247,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 
                 <form method="POST" action="">
                     <input type="hidden" name="action" value="login">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                     <div class="form-group">
                         <input type="password" name="password" placeholder="Kata Sandi Admin..." required autofocus style="text-align: center; font-size: 1.1rem; letter-spacing: 2px;">
                     </div>
@@ -410,6 +473,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
         <!-- ===================================================== -->
 
         <script>
+            window.CSRF_TOKEN = "<?php echo htmlspecialchars($csrf_token); ?>";
             const { createApp, ref } = Vue;
 
             createApp({
@@ -477,6 +541,7 @@ const UKM_DATA = ${dataString};
                         try {
                             const formData = new URLSearchParams();
                             formData.append('action', 'save');
+                            formData.append('csrf_token', window.CSRF_TOKEN || '');
                             formData.append('js_content', jsContent);
 
                             const response = await fetch('admin.php', {
@@ -535,5 +600,6 @@ const UKM_DATA = ${dataString};
         </div>
     </footer>
 
+    <script src="js/app.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

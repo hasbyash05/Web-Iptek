@@ -84,7 +84,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=5.0">
 </head>
 
 <body>
@@ -104,64 +104,84 @@
                 </div>
             </div>
 
-            <ul class="nav-menu" id="navMenu">
-                <li class="nav-item">
-                    <a class="nav-link active" data-tab="home" onclick="switchTab('home')">Beranda</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" data-tab="profil"
-                        onclick="this.parentElement.classList.toggle('active'); return false;">
-                        Tentang <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="active" data-subtab="latar-belakang"
-                                onclick="switchTab('profil'); switchSubTab('latar-belakang')">Latar Belakang</a></li>
-                        <li><a data-subtab="visi-misi" onclick="switchTab('profil'); switchSubTab('visi-misi')">Status
-                                Organisasi &
-                                Tujuan</a></li>
-                        <li><a data-subtab="arti-lambang"
-                                onclick="switchTab('profil'); switchSubTab('arti-lambang')">Arti Lambang</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" data-tab="departemen"
-                        onclick="this.parentElement.classList.toggle('active'); return false;">
-                        Departemen <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a data-dep="pembina"
-                                onclick="switchTab('departemen'); switchDepSubTab('pembina')">Pembina</a></li>
-                        <li><a class="active" data-dep="inti"
-                                onclick="switchTab('departemen'); switchDepSubTab('inti')">Pengurus Inti</a></li>
-                        <li><a data-dep="operasional"
-                                onclick="switchTab('departemen'); switchDepSubTab('operasional')">Operasional</a></li>
-                        <li><a data-dep="kominfo"
-                                onclick="switchTab('departemen'); switchDepSubTab('kominfo')">Komunikasi & Informasi</a>
-                        </li>
-                        <li><a data-dep="perlengkapan"
-                                onclick="switchTab('departemen'); switchDepSubTab('perlengkapan')">Perlengkapan</a></li>
-                        <li><a data-dep="humas" onclick="switchTab('departemen'); switchDepSubTab('humas')">Humas</a>
-                        </li>
-                        <li><a data-dep="anggota"
-                                onclick="switchTab('departemen'); switchDepSubTab('anggota')">Anggota</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-tab="articles" onclick="switchTab('articles')">Artikel</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-tab="kontak" onclick="switchTab('kontak')">Kontak</a>
-                </li>
-            </ul>
-
             <div class="nav-actions">
-                <div class="mobile-toggle" id="mobileToggle" onclick="toggleMobileMenu()"
-                    aria-label="Buka menu navigasi" aria-expanded="false" role="button" tabindex="0">
-                    <i class="fa-solid fa-bars"></i>
-                </div>
+                <button class="menu-btn" id="menuBtn" onmouseenter="openNavOverlay(event)" onclick="openNavOverlay(event)" aria-label="Buka menu navigasi" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <line x1="3" y1="18" x2="21" y2="18" />
+                    </svg>
+                </button>
             </div>
         </nav>
-        <div class="nav-backdrop" id="navBackdrop" onclick="toggleMobileMenu(false)"></div>
+
+        <!-- Monitorr-Daya Solid Nav Dropdown Overlay -->
+        <div id="navOverlay" class="nav-dropdown-overlay" onmousemove="closeNavOverlay(false, event)" onclick="closeNavOverlay(true)">
+            <button class="close-btn" onclick="closeNavOverlay(true)" aria-label="Tutup menu" type="button">&times;</button>
+            <div class="nav-overlay-content" onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
+                <div class="nav-overlay-inner">
+                    <div class="nav-left-group">
+                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Jelajahi Web</span>
+                        <div class="nav-overlay-item" onclick="navigateToTab('home')">Beranda</div>
+                        
+                        <!-- Accordion: Tentang -->
+                        <div class="nav-accordion-group">
+                            <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('profil')">
+                                <span>Tentang</span>
+                            </div>
+                            <div class="nav-accordion-body" id="accordion-profil">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'latar-belakang')">
+                                    Latar Belakang
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'visi-misi')">
+                                    Status Organisasi & Tujuan
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'arti-lambang')">
+                                    Arti Lambang
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accordion: Departemen -->
+                        <div class="nav-accordion-group">
+                            <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('departemen')">
+                                <span>Departemen</span>
+                            </div>
+                            <div class="nav-accordion-body" id="accordion-departemen">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'inti')">
+                                    Pengurus Inti
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'pembina')">
+                                    Pembina
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'operasional')">
+                                    Operasional
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'kominfo')">
+                                    Komunikasi & Informasi
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'perlengkapan')">
+                                    Perlengkapan
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'humas')">
+                                    Humas
+                                </div>
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'anggota')">
+                                    Anggota
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nav-overlay-item" onclick="navigateToTab('articles')">Artikel</div>
+                        <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak</div>
+                    </div>
+                    <div class="nav-right-group">
+                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
+                        <div class="nav-small-item" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);">Panel Admin CMS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
 
     <!-- Main Content Container -->
@@ -197,7 +217,7 @@
                         potensi, nalar kritis, serta kreativitas mahasiswa dalam menghadapi transformasi teknologi
                         medis modern di Indonesia.
                     </p>
-                    <a onclick="switchTab('profil'); switchSubTab('visi-misi')" class="btn-home-link"
+                    <a onclick="navigateToTab('profil', 'visi-misi')" class="btn-home-link"
                         style="cursor: pointer; padding-left: 0;">
                         Pelajari Visi & Tujuan
                     </a>
@@ -549,8 +569,8 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/data.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/data.js?v=5.0"></script>
+    <script src="js/app.js?v=5.0"></script>
 </body>
 
 </html>
