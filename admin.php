@@ -10,10 +10,10 @@ $csrf_token = $_SESSION['csrf_token'];
 // ============================================================================
 // KONFIGURASI KEAMANAN & PASSWORD ADMIN (Hashed & Constant-Time Verified)
 // ============================================================================
-// Password default saat ini: 'iptekjaya'
+// Password default saat ini: 'kabinetterdepan'
 // Disimpan dalam bentuk Hash SHA-256 agar tidak terbaca plaintext di source code.
 // Jika ingin mengganti password, ganti nilai hash di bawah dengan hasil: hash('sha256', 'password_baru')
-$ADMIN_PASSWORD_HASH = '320f27a2941883afb65dcb6f3cc5b5047a1ca68896771300ce08c7238935caf7'; // SHA-256 dari 'iptekjaya'
+$ADMIN_PASSWORD_HASH = 'bccfe7b82c50a835e5ce86723674366f179475d0bce554444aa0f7f08064a1dd'; // SHA-256 dari 'kabinetterdepan'
 // ============================================================================
 
 // Handle Logout
