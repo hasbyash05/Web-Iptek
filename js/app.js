@@ -104,9 +104,13 @@ function switchTab(tabId) {
 
     // Close mobile menu if open
     const navMenu = document.getElementById('navMenu');
-    navMenu.classList.remove('mobile-open');
+    if (navMenu) navMenu.classList.remove('mobile-open');
     const backdrop = document.getElementById('navBackdrop');
     if (backdrop) backdrop.classList.remove('show');
+
+    if (typeof window.closeNavOverlay === 'function') {
+        window.closeNavOverlay(true);
+    }
 
     // Scroll to top smoothly
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -145,6 +149,8 @@ window.closeNavOverlay = function (force = false, e = null) {
 };
 
 window.navigateToTab = function (pageId, subTabId = null, depId = null) {
+    window.closeNavOverlay(true);
+
     if (subTabId) {
         switchSubTab(subTabId, true);
     } else if (pageId === 'profil') {
@@ -158,7 +164,6 @@ window.navigateToTab = function (pageId, subTabId = null, depId = null) {
     }
 
     switchTab(pageId);
-    window.closeNavOverlay(true);
 };
 
 window.toggleNavAccordion = function (id) {
