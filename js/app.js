@@ -181,11 +181,6 @@ function renderProfilData() {
         `).join('');
     }
 
-    const prinsipList = document.getElementById('prinsipList');
-    if (prinsipList) {
-        prinsipList.innerHTML = '';
-    }
-
     const lambangList = document.getElementById('lambangList');
     if (lambangList) {
         lambangList.innerHTML = UKM_DATA.lambang.map((item, idx) => {
@@ -200,8 +195,6 @@ function renderProfilData() {
     }
 }
 
-/* --- 4. Render & Filter Struktur Kepengurusan (Telah terintegrasi dalam renderDepartemen) --- */
-
 // Event delegation for filter buttons
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn[data-filter]');
@@ -211,14 +204,8 @@ document.addEventListener('click', (e) => {
     container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const val = btn.dataset.filter;
-    if (container.id === 'articleFilters') {
-        filterArticles(val);
-    } else {
-        filterTeam(val);
-    }
+    renderArticles(val);
 });
-
-// AD/ART and Activities functions removed
 
 /* --- 7. Form Submission & Toast Feedback --- */
 function handleFormSubmit(event) {
@@ -353,7 +340,6 @@ function renderSambutan(containerId) {
 }
 
 /* --- 10. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
-/* --- 10. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
 function renderDepartemen() {
     const container = document.getElementById('departemenSubTabsContainer');
     if (!container || !UKM_DATA.departemen) return;
@@ -362,8 +348,6 @@ function renderDepartemen() {
     const fallbackImg = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.defaultImage) ? UKM_DATA.fotoWebsite.defaultImage : 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';
 
     container.innerHTML = UKM_DATA.departemen.map((dep, idx) => {
-        const members = UKM_DATA.team.filter(m => m.division === dep.id);
-
         let cardsHtml = '';
         if (dep.id === 'inti') {
             cardsHtml = `

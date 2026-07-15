@@ -91,6 +91,10 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
         .btn-admin-danger { background-color: #ef4444; color: white; padding: 0.5rem 1rem; }
         .btn-admin-success { background-color: #10b981; color: white; }
         
+        .btn-text-save { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); background: transparent; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; padding: 0; transition: color 0.3s ease; }
+        .btn-text-save:hover { color: var(--accent-primary); }
+        .btn-text-save:disabled { opacity: 0.5; cursor: not-allowed; }
+        
         .member-card-admin { border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1rem; background: var(--bg-primary); transition: 0.2s; }
         .member-card-admin:hover { border-color: var(--accent-primary); }
         
@@ -139,7 +143,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
         </nav>
     </header>
 
-    <main id="main-content" style="padding-top: 5rem;">
+    <main id="main-content" style="padding-top: 3.5rem;">
         
         <?php if (!$is_logged_in): ?>
         <!-- ================== LOGIN SCREEN ================== -->
@@ -179,6 +183,14 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     <div>
                         <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">Live Editor</h1>
                         <p style="color: var(--text-muted); font-size: 1.05rem;">Atur semua konten yang tampil di website secara real-time.</p>
+                    </div>
+                    <div style="text-align: right; margin-top: 0.5rem;">
+                        <button class="btn-text-save" @click="saveToServer" :disabled="isSaving">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Perubahan
+                        </button>
+                        <p style="margin-top: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Langsung tayang di <strong>ukmiptek.org</strong>
+                        </p>
                     </div>
                 </div>
 
@@ -256,61 +268,49 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                         <h3 class="section-title-admin">Foto Sampul Divisi (Departemen)</h3>
                         <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Foto-foto lebar ini akan menghiasi halaman profil masing-masing departemen.</p>
                         
-                        <div class="row-admin">
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Pengurus Inti (Ketua & Wakil)</label>
-                                    <input v-model="foto.departemen.ketuaWakil">
-                                </div>
-                            </div>
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Sekretaris</label>
-                                    <input v-model="foto.departemen.sekretaris">
-                                </div>
-                            </div>
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Bendahara</label>
-                                    <input v-model="foto.departemen.bendahara">
-                                </div>
-                            </div>
+                        <div class="form-group">
+                            <label>Cover Pembina & Pelindung Organisasi</label>
+                            <input v-model="foto.departemen.pembina">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Pengurus Inti (Ketua & Wakil)</label>
+                            <input v-model="foto.departemen.ketuaWakil">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Sekretaris</label>
+                            <input v-model="foto.departemen.sekretaris">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Bendahara</label>
+                            <input v-model="foto.departemen.bendahara">
                         </div>
                         
-                        <div class="row-admin">
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Divisi Operasional</label>
-                                    <input v-model="foto.departemen.operasional">
-                                </div>
-                            </div>
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Divisi Kominfo</label>
-                                    <input v-model="foto.departemen.kominfo">
-                                </div>
-                            </div>
+                        <div class="form-group">
+                            <label>Cover Divisi Operasional</label>
+                            <input v-model="foto.departemen.operasional">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Divisi Kominfo</label>
+                            <input v-model="foto.departemen.kominfo">
                         </div>
                         
-                        <div class="row-admin">
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Divisi Perlengkapan</label>
-                                    <input v-model="foto.departemen.perlengkapan">
-                                </div>
-                            </div>
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Divisi Humas</label>
-                                    <input v-model="foto.departemen.humas">
-                                </div>
-                            </div>
-                            <div class="col-admin">
-                                <div class="form-group">
-                                    <label>Cover Anggota Biasa</label>
-                                    <input v-model="foto.departemen.anggota">
-                                </div>
-                            </div>
+                        <div class="form-group">
+                            <label>Cover Divisi Perlengkapan</label>
+                            <input v-model="foto.departemen.perlengkapan">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Divisi Humas</label>
+                            <input v-model="foto.departemen.humas">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cover Anggota Biasa</label>
+                            <input v-model="foto.departemen.anggota">
                         </div>
                     </div>
 
@@ -327,16 +327,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 </div>
 
                 <div class="padding-bottom-spacer"></div>
-
-                <!-- Floating Save Button -->
-                <div class="download-box">
-                    <button class="btn-admin btn-admin-primary" style="font-size: 1.15rem; padding: 1rem 2.5rem; box-shadow: 0 4px 15px rgba(37,99,235,0.4); text-transform: uppercase; letter-spacing: 1px;" @click="saveToServer" :disabled="isSaving">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Website Utama
-                    </button>
-                    <p style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted);">
-                        Perubahan akan langsung tayang secara *real-time* di ukmiptek.org
-                    </p>
-                </div>
             </div>
         </div>
         <!-- ===================================================== -->
@@ -424,9 +414,9 @@ const UKM_DATA = ${JSON.stringify(data.value, null, 4)};
 
     <!-- FOOTER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <footer>
-        <div class="footer-container" style="padding: 4rem 1.5rem; background: var(--bg-secondary); border-top: 1px solid var(--border-color);">
+        <div class="footer-container" style="padding: 1.5rem 1rem; background: var(--bg-secondary); border-top: 1px solid var(--border-color);">
             <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
-                <div class="footer-brand" style="justify-content: center; margin-bottom: 1rem;">
+                <div class="footer-brand" style="justify-content: center; margin-bottom: 0.75rem;">
                     <img src="img/logo.jpg" alt="Logo UKM IPTEK" class="footer-logo-img" style="width: 40px; height: 40px; border-radius: 50%;">
                     <span style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-left: 0.75rem;">UKM IPTEK STIKES SEMARANG</span>
                 </div>
