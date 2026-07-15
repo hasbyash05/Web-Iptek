@@ -60,7 +60,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <!-- GAYA UTAMA WEBSITE AGAR TAMPILAN SAMA PERSIS -->
-    <link rel="stylesheet" href="css/style.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="css/style.css">
     
     <?php if ($is_logged_in): ?>
     <script src="js/data.js?v=<?php echo time(); ?>"></script>
@@ -144,7 +144,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     
     <!-- HEADER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <header>
-        <nav class="navbar">
+        <nav class="navbar scrolled" style="box-shadow: var(--shadow-sm);">
             <div class="nav-brand" style="cursor: default;">
                 <div class="brand-icon">
                     <img src="img/logo.jpg" alt="Logo UKM IPTEK" class="brand-logo-img">
@@ -166,37 +166,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 </li>
                 <?php endif; ?>
             </ul>
-
-            <div class="nav-actions">
-                <button class="menu-btn" id="menuBtn" onmouseenter="openNavOverlay(event)" onclick="openNavOverlay(event)" aria-label="Buka menu navigasi" type="button">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="12" x2="21" y2="12" />
-                        <line x1="3" y1="6" x2="21" y2="6" />
-                        <line x1="3" y1="18" x2="21" y2="18" />
-                    </svg>
-                </button>
-            </div>
         </nav>
-
-        <!-- Monitorr-Daya Solid Nav Dropdown Overlay for Admin -->
-        <div id="navOverlay" class="nav-dropdown-overlay" onmousemove="closeNavOverlay(false, event)" onclick="closeNavOverlay(true)">
-            <button class="close-btn" onclick="closeNavOverlay(true)" aria-label="Tutup menu" type="button">&times;</button>
-            <div class="nav-overlay-content" onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
-                <div class="nav-overlay-inner">
-                    <div class="nav-left-group">
-                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Menu Admin CMS</span>
-                        <div class="nav-overlay-item" onclick="window.location.href='index.html'">Lihat Website Publik</div>
-                        <?php if ($is_logged_in): ?>
-                        <div class="nav-overlay-item" onclick="window.location.href='?logout=true'" style="color: #ef4444;">Keluar (Logout)</div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="nav-right-group">
-                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Tampilan</span>
-                        <div class="nav-small-item" onclick="closeNavOverlay(true); toggleTheme()">Ganti Tema (Night / Light Mode)</div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </header>
 
     <main id="main-content" style="padding-top: 3.5rem;">
@@ -565,6 +535,5 @@ const UKM_DATA = ${dataString};
         </div>
     </footer>
 
-    <script src="js/app.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>
