@@ -230,20 +230,17 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
             </div>
 
             <div class="admin-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.2rem; flex-wrap: wrap; gap: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.8rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
-                            <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 0;">Live Editor</h1>
-                            <span class="status-badge"><span class="status-dot"></span> System Online • Sync Active</span>
-                        </div>
-                        <p style="color: var(--text-muted); font-size: 1.02rem; margin: 0;">Kelola konten, teks profil, dan foto website secara mudah dan profesional.</p>
+                        <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">Live Editor</h1>
+                        <p style="color: var(--text-muted); font-size: 1.05rem;">Atur semua konten yang tampil di website secara real-time.</p>
                     </div>
-                    <div style="text-align: right;">
-                        <button class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm);" @click="requestSave" :disabled="isSaving">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Publikasikan
+                    <div style="text-align: right; margin-top: 0.5rem;">
+                        <button class="btn-text-save" @click="requestSave" :disabled="isSaving">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Perubahan
                         </button>
-                        <p style="margin-top: 0.45rem; font-size: 0.85rem; color: var(--text-muted);">
-                            Target Publikasi: <strong style="color: var(--text-primary);">ukmiptek.org</strong>
+                        <p style="margin-top: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Langsung tayang di <strong>ukmiptek.org</strong>
                         </p>
                     </div>
                 </div>
