@@ -62,24 +62,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* --- 1. Theme Controller --- */
 function initTheme() {
-    const savedTheme = localStorage.getItem('ukm_theme');
-    if (savedTheme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-    }
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.removeItem('ukm_theme');
 }
 
-window.toggleTheme = function () {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    if (currentTheme === 'dark') {
-        document.documentElement.removeAttribute('data-theme');
-        localStorage.setItem('ukm_theme', 'light');
-    } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        localStorage.setItem('ukm_theme', 'dark');
-    }
-};
+window.toggleTheme = function () {};
 
 /* --- 2. Navigation & SPA Tab Switching --- */
 function switchTab(tabId) {

@@ -179,10 +179,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                         <div class="nav-overlay-item" onclick="window.location.href='?logout=true'" style="color: #ef4444;">Keluar (Logout)</div>
                         <?php endif; ?>
                     </div>
-                    <div class="nav-right-group">
-                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Tampilan</span>
-                        <div class="nav-small-item" onclick="closeNavOverlay(true); toggleTheme()">Ganti Tema (Night / Light Mode)</div>
-                    </div>
                 </div>
             </div>
         </div>
