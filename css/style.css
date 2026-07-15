@@ -1843,10 +1843,10 @@ select:focus:not(:focus-visible) {
     left: 0;
     right: 0;
     margin: 0;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(24px) saturate(200%);
-    -webkit-backdrop-filter: blur(24px) saturate(200%);
-    border-bottom: 1px solid rgba(220, 224, 230, 0.6);
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid var(--border-color);
     padding: 0.85rem 1rem;
     flex-direction: column;
     gap: 0.35rem;
@@ -1858,8 +1858,8 @@ select:focus:not(:focus-visible) {
   }
 
   [data-theme="dark"] .nav-menu {
-    background: rgba(13, 13, 13, 0.94);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--bg-card) !important;
+    border-bottom: 1px solid var(--border-color);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   }
 
