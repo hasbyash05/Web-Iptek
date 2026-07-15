@@ -100,6 +100,32 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
         
         .section-title-admin { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 1.2rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; text-align: left; font-weight: 700; }
         
+        /* Toast Notification Banner */
+        .toast-banner { position: fixed; top: 1.5rem; right: 1.5rem; background: var(--bg-card); color: var(--text-primary); padding: 1rem 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 1px solid var(--border-color); border-left: 5px solid var(--accent-primary); z-index: 10000; display: flex; align-items: center; gap: 0.8rem; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; transform: translateY(-150%); opacity: 0; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); max-width: 440px; }
+        .toast-banner.show { transform: translateY(0); opacity: 1; }
+        .toast-banner.success { border-left-color: #10b981; }
+        .toast-banner.error { border-left-color: #ef4444; }
+
+        /* Custom Modal Confirmation */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 10001; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: all 0.25s ease; padding: 1rem; }
+        .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 25px 50px rgba(0,0,0,0.3); max-width: 460px; width: 100%; padding: 2.2rem; text-align: left; transform: scale(0.95); transition: transform 0.25s ease; }
+        .modal-overlay.show .modal-box { transform: scale(1); }
+        .modal-header { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; }
+        .modal-body { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.8rem; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 0.8rem; }
+        
+        /* Photo Thumbnail Preview Input */
+        .photo-input-wrapper { display: flex; align-items: center; gap: 1rem; background: var(--bg-primary); padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); transition: border-color 0.2s; }
+        .photo-input-wrapper:focus-within { border-color: var(--accent-primary); background: var(--bg-card); }
+        .photo-thumb { width: 64px; height: 48px; border-radius: 4px; object-fit: cover; background: var(--border-color); flex-shrink: 0; border: 1px solid var(--border-color); }
+        .photo-input-wrapper input { border: none !important; background: transparent !important; padding: 0.4rem 0.6rem !important; flex: 1; }
+        
+        /* Professional Status Badge */
+        .status-badge { display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981; padding: 0.35rem 0.85rem; border-radius: 50px; font-size: 0.82rem; font-weight: 600; font-family: 'Outfit', sans-serif; letter-spacing: 0.3px; }
+        .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
         .download-box { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border-color); padding: 1.2rem; text-align: center; box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05); z-index: 100; }
         .padding-bottom-spacer { height: 120px; }
         
@@ -171,25 +197,53 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
         <?php else: ?>
         <!-- ================== ADMIN DASHBOARD ================== -->
         <div id="app">
+            <!-- Toast Notification Banner -->
+            <div class="toast-banner" :class="[toastType, {show: showToast}]">
+                <i :class="toastIcon" style="font-size: 1.3rem;"></i>
+                <div>{{ toastMessage }}</div>
+            </div>
+
+            <!-- Custom Modal Confirmation -->
+            <div class="modal-overlay" :class="{show: showConfirmModal}" @click.self="showConfirmModal = false">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i>
+                        Konfirmasi Publikasi
+                    </div>
+                    <div class="modal-body">
+                        Anda akan menerapkan seluruh perubahan teks dan foto secara langsung ke website utama (<strong style="color: var(--text-primary);">ukmiptek.org</strong>). Apakah Anda yakin ingin melanjutkan?
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-admin" style="background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary);" @click="showConfirmModal = false">Batal</button>
+                        <button class="btn-admin btn-admin-primary" @click="executeSaveToServer">
+                            <i class="fa-solid fa-check"></i> Tayangkan Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Loading Overlay -->
             <div class="loading-overlay" :class="{show: isSaving}">
                 <div class="spinner"></div>
                 <h3 style="font-family: 'Outfit', sans-serif; color: var(--text-primary); font-size: 1.5rem; margin-bottom: 0.5rem;">Menyimpan ke Server...</h3>
-                <p style="color: var(--text-secondary);">Mohon tunggu sebentar, website sedang diperbarui.</p>
+                <p style="color: var(--text-secondary);">Mohon tunggu sebentar, website sedang diperbarui secara real-time.</p>
             </div>
 
             <div class="admin-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.2rem; flex-wrap: wrap; gap: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.8rem;">
                     <div>
-                        <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">Live Editor</h1>
-                        <p style="color: var(--text-muted); font-size: 1.05rem;">Atur semua konten yang tampil di website secara real-time.</p>
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                            <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 0;">Live Editor</h1>
+                            <span class="status-badge"><span class="status-dot"></span> System Online • Sync Active</span>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 1.02rem; margin: 0;">Kelola konten, teks profil, dan foto website secara mudah dan profesional.</p>
                     </div>
-                    <div style="text-align: right; margin-top: 0.5rem;">
-                        <button class="btn-text-save" @click="saveToServer" :disabled="isSaving">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Perubahan
+                    <div style="text-align: right;">
+                        <button class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm);" @click="requestSave" :disabled="isSaving">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Publikasikan
                         </button>
-                        <p style="margin-top: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">
-                            Langsung tayang di <strong>ukmiptek.org</strong>
+                        <p style="margin-top: 0.45rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Target Publikasi: <strong style="color: var(--text-primary);">ukmiptek.org</strong>
                         </p>
                     </div>
                 </div>
@@ -270,47 +324,74 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                         
                         <div class="form-group">
                             <label>Cover Pembina & Pelindung Organisasi</label>
-                            <input v-model="foto.departemen.pembina">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.pembina || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.pembina" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Pengurus Inti (Ketua & Wakil)</label>
-                            <input v-model="foto.departemen.ketuaWakil">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.ketuaWakil || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.ketuaWakil" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Sekretaris</label>
-                            <input v-model="foto.departemen.sekretaris">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.sekretaris || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.sekretaris" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Bendahara</label>
-                            <input v-model="foto.departemen.bendahara">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.bendahara || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.bendahara" placeholder="https://...">
+                            </div>
                         </div>
                         
                         <div class="form-group">
                             <label>Cover Divisi Operasional</label>
-                            <input v-model="foto.departemen.operasional">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.operasional || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.operasional" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Divisi Kominfo</label>
-                            <input v-model="foto.departemen.kominfo">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.kominfo || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.kominfo" placeholder="https://...">
+                            </div>
                         </div>
                         
                         <div class="form-group">
                             <label>Cover Divisi Perlengkapan</label>
-                            <input v-model="foto.departemen.perlengkapan">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.perlengkapan || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.perlengkapan" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Divisi Humas</label>
-                            <input v-model="foto.departemen.humas">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.humas || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.humas" placeholder="https://...">
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label>Cover Anggota Biasa</label>
-                            <input v-model="foto.departemen.anggota">
+                            <div class="photo-input-wrapper">
+                                <img :src="foto.departemen.anggota || 'img/logo.jpg'" class="photo-thumb" onerror="this.src='img/logo.jpg'">
+                                <input v-model="foto.departemen.anggota" placeholder="https://...">
+                            </div>
                         </div>
                     </div>
 
@@ -344,9 +425,27 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     const data = ref(UKM_DATA);
                     data.value.fotoWebsite = foto.value;
 
-                    const saveToServer = async () => {
-                        if (!confirm('Simpan semua perubahan ini secara publik ke website utama?')) return;
-                        
+                    // Custom UI States
+                    const showConfirmModal = ref(false);
+                    const showToast = ref(false);
+                    const toastMessage = ref('');
+                    const toastType = ref('success');
+                    const toastIcon = ref('fa-solid fa-circle-check');
+
+                    const triggerToast = (msg, type = 'success') => {
+                        toastMessage.value = msg;
+                        toastType.value = type;
+                        toastIcon.value = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation';
+                        showToast.value = true;
+                        setTimeout(() => { showToast.value = false; }, 4500);
+                    };
+
+                    const requestSave = () => {
+                        showConfirmModal.value = true;
+                    };
+
+                    const executeSaveToServer = async () => {
+                        showConfirmModal.value = false;
                         isSaving.value = true;
                         
                         // Sync FOTO_WEBSITE to match the dynamic edits
@@ -392,12 +491,12 @@ const UKM_DATA = ${dataString};
                             const result = await response.json();
                             
                             if (result.status === 'success') {
-                                alert('✅ BERHASIL: ' + result.message);
+                                triggerToast(result.message, 'success');
                             } else {
-                                alert('❌ GAGAL: ' + result.message);
+                                triggerToast(result.message, 'error');
                             }
                         } catch (error) {
-                            alert('⚠️ Terjadi kesalahan jaringan saat menghubungi server. Pastikan internet Anda aktif.');
+                            triggerToast('Terjadi kesalahan jaringan saat menghubungi server. Pastikan koneksi aktif.', 'error');
                             console.error(error);
                         } finally {
                             isSaving.value = false;
@@ -410,7 +509,13 @@ const UKM_DATA = ${dataString};
                         googleUrl, 
                         foto, 
                         data, 
-                        saveToServer 
+                        showConfirmModal,
+                        showToast,
+                        toastMessage,
+                        toastType,
+                        toastIcon,
+                        requestSave,
+                        executeSaveToServer 
                     };
                 }
             }).mount('#app');
