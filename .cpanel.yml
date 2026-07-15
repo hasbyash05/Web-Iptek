@@ -1,5 +1,6 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/u5cfvtpd/public_html/
+    - export DEPLOYPATH=/home/u5cfvtpd/public_html/ukmiptek.org/
+    - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp -R index.html admin.php css js Sequance img favicon-192.png favicon-48.png favicon.ico robots.txt sitemap.xml googleff3343923ee5fbfb.html $DEPLOYPATH
