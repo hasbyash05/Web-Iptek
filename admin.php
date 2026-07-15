@@ -342,6 +342,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     const googleUrl = ref(typeof GOOGLE_SHEETS_CSV_URL !== 'undefined' ? GOOGLE_SHEETS_CSV_URL : '');
                     const foto = ref(FOTO_WEBSITE);
                     const data = ref(UKM_DATA);
+                    data.value.fotoWebsite = foto.value;
 
                     const saveToServer = async () => {
                         if (!confirm('Simpan semua perubahan ini secara publik ke website utama?')) return;
@@ -354,8 +355,13 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             foto.value.heroBanner[1] = data.value.heroSlides[1].image;
                             foto.value.heroBanner[2] = data.value.heroSlides[2].image;
                         }
+                        data.value.fotoWebsite = foto.value;
                         
-                        // Reconstruct the full text of data.js
+                        // Reconstruct the full text of data.js cleanly
+                        const dataCopy = { ...data.value };
+                        delete dataCopy.fotoWebsite;
+                        const dataString = JSON.stringify(dataCopy, null, 4).replace(/^\{/, '{\n    fotoWebsite: FOTO_WEBSITE,');
+
                         const jsContent = `// ============================================================================
 // KONFIGURASI GOOGLE SHEETS (SISTEM SUNTING BLOG OTOMATIS Tanpa Ribet)
 // ============================================================================
@@ -369,7 +375,7 @@ const FOTO_WEBSITE = ${JSON.stringify(foto.value, null, 4)};
 // ============================================================================
 // DATA UTAMA WEBSITE
 // ============================================================================
-const UKM_DATA = ${JSON.stringify(data.value, null, 4)};
+const UKM_DATA = ${dataString};
 `;
                         
                         try {
