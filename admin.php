@@ -23,6 +23,14 @@ if (isset($_GET['logout'])) {
     exit;
 }
 
+// Handle Reset Lockout manual jika diperlukan (URL: admin.php?reset_lock=true)
+if (isset($_GET['reset_lock'])) {
+    unset($_SESSION['lockout_time']);
+    $_SESSION['login_attempts'] = 0;
+    header("Location: admin.php");
+    exit;
+}
+
 // Handle Login (Dilengkapi Anti Brute-Force & Verifikasi CSRF Token)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'login') {
     // 1. Verifikasi CSRF Token
@@ -32,8 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
     // 2. Cek status blokir Anti Brute-Force
     else if (isset($_SESSION['lockout_time']) && time() < $_SESSION['lockout_time']) {
-        $remaining_minutes = ceil(($_SESSION['lockout_time'] - time()) / 60);
-        $login_error = "Terlalu banyak percobaan login gagal! Akun dikunci sementara demi keamanan. Silakan coba lagi dalam " . $remaining_minutes . " menit.";
+        // Jika sisa waktu lebih dari 60 detik (efek sesi lama 15 menit), otomatis pangkas ke 60 detik
+        if ($_SESSION['lockout_time'] - time() > 60) {
+            $_SESSION['lockout_time'] = time() + 60;
+        }
+        $remaining_seconds = $_SESSION['lockout_time'] - time();
+        $remaining_str = ($remaining_seconds > 60) ? ceil($remaining_seconds / 60) . " menit" : $remaining_seconds . " detik";
+        $login_error = "Terlalu banyak percobaan login gagal! Akun dikunci sementara demi keamanan. Silakan coba lagi dalam " . $remaining_str . ".";
     } else {
         // Reset waktu lockout jika masa blokir sudah terlewati
         if (isset($_SESSION['lockout_time']) && time() >= $_SESSION['lockout_time']) {
@@ -56,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         } else {
             $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
             if ($_SESSION['login_attempts'] >= 5) {
-                $_SESSION['lockout_time'] = time() + (15 * 60); // Blokir 15 menit
-                $login_error = "Terlalu banyak percobaan gagal (5x)! Akses login diblokir selama 15 menit demi melindungi sistem dari serangan Brute-Force.";
+                $_SESSION['lockout_time'] = time() + 60; // Blokir 1 menit (60 detik)
+                $login_error = "Terlalu banyak percobaan gagal (5x)! Akses login diblokir selama 1 menit demi melindungi sistem dari serangan Brute-Force.";
             } else {
                 $sisa_coba = 5 - $_SESSION['login_attempts'];
                 $login_error = "Password salah! Sisa percobaan login Anda: " . $sisa_coba . " kali sebelum dikunci.";
