@@ -60,7 +60,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <!-- GAYA UTAMA WEBSITE AGAR TAMPILAN SAMA PERSIS -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?php echo time(); ?>">
     
     <?php if ($is_logged_in): ?>
     <script src="js/data.js?v=<?php echo time(); ?>"></script>
