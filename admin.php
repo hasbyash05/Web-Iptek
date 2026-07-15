@@ -156,17 +156,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 </div>
             </div>
 
-            <ul class="nav-menu" style="display:flex;">
-                <li class="nav-item">
-                    <a href="index.html" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Lihat Website</a>
-                </li>
-                <?php if ($is_logged_in): ?>
-                <li class="nav-item">
-                    <a href="?logout=true" class="nav-link" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </li>
-                <?php endif; ?>
-            </ul>
-
             <div class="nav-actions">
                 <button class="menu-btn" id="menuBtn" onmouseenter="openNavOverlay(event)" onclick="openNavOverlay(event)" aria-label="Buka menu navigasi" type="button">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

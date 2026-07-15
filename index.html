@@ -104,56 +104,6 @@
                 </div>
             </div>
 
-            <ul class="nav-menu" id="navMenu">
-                <li class="nav-item">
-                    <a class="nav-link active" data-tab="home" onclick="switchTab('home')">Beranda</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" data-tab="profil"
-                        onclick="this.parentElement.classList.toggle('active'); return false;">
-                        Tentang <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="active" data-subtab="latar-belakang"
-                                onclick="switchTab('profil'); switchSubTab('latar-belakang')">Latar Belakang</a></li>
-                        <li><a data-subtab="visi-misi" onclick="switchTab('profil'); switchSubTab('visi-misi')">Status
-                                Organisasi &
-                                Tujuan</a></li>
-                        <li><a data-subtab="arti-lambang"
-                                onclick="switchTab('profil'); switchSubTab('arti-lambang')">Arti Lambang</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" data-tab="departemen"
-                        onclick="this.parentElement.classList.toggle('active'); return false;">
-                        Departemen <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a data-dep="pembina"
-                                onclick="switchTab('departemen'); switchDepSubTab('pembina')">Pembina</a></li>
-                        <li><a class="active" data-dep="inti"
-                                onclick="switchTab('departemen'); switchDepSubTab('inti')">Pengurus Inti</a></li>
-                        <li><a data-dep="operasional"
-                                onclick="switchTab('departemen'); switchDepSubTab('operasional')">Operasional</a></li>
-                        <li><a data-dep="kominfo"
-                                onclick="switchTab('departemen'); switchDepSubTab('kominfo')">Komunikasi & Informasi</a>
-                        </li>
-                        <li><a data-dep="perlengkapan"
-                                onclick="switchTab('departemen'); switchDepSubTab('perlengkapan')">Perlengkapan</a></li>
-                        <li><a data-dep="humas" onclick="switchTab('departemen'); switchDepSubTab('humas')">Humas</a>
-                        </li>
-                        <li><a data-dep="anggota"
-                                onclick="switchTab('departemen'); switchDepSubTab('anggota')">Anggota</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-tab="articles" onclick="switchTab('articles')">Artikel</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-tab="kontak" onclick="switchTab('kontak')">Kontak</a>
-                </li>
-            </ul>
-
             <div class="nav-actions">
                 <button class="menu-btn" id="menuBtn" onmouseenter="openNavOverlay(event)" onclick="openNavOverlay(event)" aria-label="Buka menu navigasi" type="button">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -173,11 +123,27 @@
                     <div class="nav-left-group">
                         <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Jelajahi Web</span>
                         <div class="nav-overlay-item" onclick="navigateToTab('home')">Beranda</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('profil')">Tentang Organisasi</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('departemen')">Struktur Departemen</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('articles')">Artikel Ilmiah</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('adart')">AD/ART Organisasi</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak & Lokasi</div>
+                        
+                        <div class="nav-overlay-item" onclick="navigateToTab('profil')">Tentang</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; margin-bottom: 8px; padding-left: 4px;">
+                            <span class="va-pill" onclick="navigateToTab('profil', 'latar-belakang')">Latar Belakang</span>
+                            <span class="va-pill" onclick="navigateToTab('profil', 'visi-misi')">Status & Tujuan</span>
+                            <span class="va-pill" onclick="navigateToTab('profil', 'arti-lambang')">Arti Lambang</span>
+                        </div>
+
+                        <div class="nav-overlay-item" onclick="navigateToTab('departemen')">Departemen</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; margin-bottom: 8px; padding-left: 4px;">
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'pembina')">Pembina</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'inti')">Pengurus Inti</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'operasional')">Operasional</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'kominfo')">Kominfo</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'perlengkapan')">Perlengkapan</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'humas')">Humas</span>
+                            <span class="va-pill" onclick="navigateToTab('departemen', null, 'anggota')">Anggota</span>
+                        </div>
+
+                        <div class="nav-overlay-item" onclick="navigateToTab('articles')">Artikel</div>
+                        <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak</div>
                     </div>
                     <div class="nav-right-group">
                         <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
