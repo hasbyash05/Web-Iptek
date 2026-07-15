@@ -720,6 +720,15 @@ function initGoogleSheetsBlog() {
                         artObj.summary = plainText.substring(0, 120) + '...';
                     }
 
+                    // Hitung otomatis perkiraan waktu baca (200 kata/menit) jika tidak ada kolom khusus di Google Sheets
+                    if (artObj.readTime === "3 menit" && artObj.content) {
+                        const plainTextWords = artObj.content.replace(/<[^>]*>?/gm, '').trim().split(/\s+/).filter(w => w.length > 0);
+                        if (plainTextWords.length > 0) {
+                            const estMinutes = Math.max(1, Math.ceil(plainTextWords.length / 200));
+                            artObj.readTime = estMinutes + " menit";
+                        }
+                    }
+
                     if (artObj.title) newArticles.push(artObj);
                 }
 
