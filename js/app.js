@@ -145,14 +145,20 @@ window.closeNavOverlay = function (force = false, e = null) {
 };
 
 window.navigateToTab = function (pageId, subTabId = null, depId = null) {
-    window.closeNavOverlay(true);
-    switchTab(pageId);
     if (subTabId) {
-        setTimeout(() => switchSubTab(subTabId), 50);
+        switchSubTab(subTabId, true);
+    } else if (pageId === 'profil') {
+        switchSubTab('latar-belakang', true);
     }
+
     if (depId) {
-        setTimeout(() => switchDepSubTab(depId), 50);
+        switchDepSubTab(depId, true);
+    } else if (pageId === 'departemen') {
+        switchDepSubTab('inti', true);
     }
+
+    switchTab(pageId);
+    window.closeNavOverlay(true);
 };
 
 window.toggleNavAccordion = function (id) {
@@ -176,24 +182,29 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* --- 2.5 Sub-tab switching for Profil --- */
-function switchSubTab(subTabId) {
+function switchSubTab(subTabId, skipScroll = false) {
     document.querySelectorAll('.dropdown-menu a[data-subtab]').forEach(item => {
         item.classList.toggle('active', item.dataset.subtab === subTabId);
     });
-    document.querySelectorAll('.sub-tab-content').forEach(content => {
+    document.querySelectorAll('#tab-profil .sub-tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `sub-${subTabId}`);
     });
+    if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 /* --- 2.6 Sub-tab switching for Departemen --- */
-function switchDepSubTab(depId) {
+function switchDepSubTab(depId, skipScroll = false) {
     document.querySelectorAll('.dropdown-menu a[data-dep]').forEach(item => {
         item.classList.toggle('active', item.dataset.dep === depId);
     });
     document.querySelectorAll('#departemenSubTabsContainer .sub-tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `dep-sub-${depId}`);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 /* --- 3. Render Profil Data (all sub-tabs) --- */
