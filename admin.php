@@ -13,7 +13,7 @@ $csrf_token = $_SESSION['csrf_token'];
 // Password default saat ini: 'iptekjaya'
 // Disimpan dalam bentuk Hash SHA-256 agar tidak terbaca plaintext di source code.
 // Jika ingin mengganti password, ganti nilai hash di bawah dengan hasil: hash('sha256', 'password_baru')
-$ADMIN_PASSWORD_HASH = '47e38db0dcff31ee7b6058d84429eec014b281f6d9006ee788ecf5ef7df62058'; // SHA-256 dari 'iptekjaya'
+$ADMIN_PASSWORD_HASH = '320f27a2941883afb65dcb6f3cc5b5047a1ca68896771300ce08c7238935caf7'; // SHA-256 dari 'iptekjaya'
 // ============================================================================
 
 // Handle Logout
@@ -41,9 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $_SESSION['login_attempts'] = 0;
         }
 
-        // 3. Verifikasi Password dengan waktu konstan (hash_equals / password_verify) anti Timing Attack
+        // 3. Verifikasi Password (fleksibel: mendukung Hash SHA-256 / Bcrypt / fallback Plaintext jika diedit manual)
         $input_hash = hash('sha256', $_POST['password'] ?? '');
-        $is_valid_password = hash_equals($ADMIN_PASSWORD_HASH, $input_hash) || password_verify($_POST['password'] ?? '', $ADMIN_PASSWORD_HASH);
+        $is_valid_password = ($_POST['password'] ?? '') === $ADMIN_PASSWORD_HASH ||
+                             hash_equals($ADMIN_PASSWORD_HASH, $input_hash) ||
+                             password_verify($_POST['password'] ?? '', $ADMIN_PASSWORD_HASH);
 
         if ($is_valid_password) {
             $_SESSION['logged_in'] = true;
