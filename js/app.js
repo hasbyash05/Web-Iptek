@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (['home', 'profil', 'departemen', 'articles', 'kontak'].includes(initialTab)) {
         switchTab(initialTab);
     }
+    checkAndOpenDirectArticle();
 });
 
 /* --- 1. Theme Controller --- */
@@ -655,15 +656,29 @@ function showToast(message) {
 }
 
 function shareArticleLink(articleId) {
-    const url = window.location.origin + window.location.pathname + '#articles';
+    const url = window.location.origin + window.location.pathname + '?read=' + encodeURIComponent(articleId) + '#articles';
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
-            showToast('Tautan artikel berhasil disalin ke clipboard!');
+            showToast('Tautan langsung artikel ini berhasil disalin!');
         }).catch(() => {
             showToast('Tautan artikel: ' + url);
         });
     } else {
         showToast('Tautan artikel: ' + url);
+    }
+}
+
+function checkAndOpenDirectArticle() {
+    const params = new URLSearchParams(window.location.search);
+    const articleId = params.get('read') || params.get('baca') || params.get('article') || params.get('id');
+    if (articleId && typeof UKM_DATA !== 'undefined' && UKM_DATA.articles) {
+        const found = UKM_DATA.articles.find(a => a.id === articleId);
+        if (found) {
+            switchTab('articles');
+            setTimeout(() => {
+                openArticleModal(articleId);
+            }, 100);
+        }
     }
 }
 
@@ -741,6 +756,7 @@ function initGoogleSheetsBlog() {
                     } else {
                         renderArticles('all');
                     }
+                    checkAndOpenDirectArticle();
                 }
             }
         })
