@@ -144,7 +144,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     
     <!-- HEADER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <header>
-        <nav class="navbar scrolled" style="box-shadow: var(--shadow-sm);">
+        <nav class="navbar">
             <div class="nav-brand" style="cursor: default;">
                 <div class="brand-icon">
                     <img src="img/logo.jpg" alt="Logo UKM IPTEK" class="brand-logo-img">
