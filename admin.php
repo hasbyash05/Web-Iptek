@@ -191,6 +191,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
 </head>
 <body style="background: var(--bg-primary);">
     
+    <?php if ($is_logged_in): ?>
     <!-- HEADER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <header>
         <nav class="navbar">
@@ -232,16 +233,17 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
             </div>
         </div>
     </header>
+    <?php endif; ?>
 
-    <main id="main-content" style="padding-top: 3.5rem;">
+    <main id="main-content" style="padding-top: <?php echo $is_logged_in ? '3.5rem' : '0'; ?>;">
         
         <?php if (!$is_logged_in): ?>
         <!-- ================== LOGIN SCREEN ================== -->
-        <div class="login-wrapper">
+        <div class="login-wrapper" style="min-height: 100vh;">
             <div class="login-box">
-                <i class="fa-solid fa-shield-halved" style="font-size: 3.5rem; color: var(--accent-primary); margin-bottom: 1.5rem;"></i>
-                <h2 style="font-family: 'Outfit', sans-serif; margin-bottom: 0.5rem; font-size: 1.8rem; color: var(--text-primary);">Akses Terbatas</h2>
-                <p style="color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">Silakan masukkan kata sandi Anda untuk mulai mengelola konten website.</p>
+                <img src="img/logo.jpg" alt="Logo UKM IPTEK" style="width: 85px; height: 85px; border-radius: 50%; object-fit: cover; margin: 0 auto 1.5rem auto; display: block; box-shadow: 0 4px 16px rgba(0,0,0,0.1); border: 2px solid var(--border-color);">
+                <h2 style="font-family: 'Outfit', sans-serif; margin-bottom: 0.5rem; font-size: 1.8rem; color: var(--text-primary);">Portal Administrator</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">UKM IPTEK STIKES Semarang</p>
                 
                 <?php if (isset($login_error)): ?>
                     <div style="color: #ef4444; font-size: 0.9rem; margin-bottom: 1rem; background: #fef2f2; padding: 0.75rem; border-radius: 4px; border: 1px solid #fecaca;"><i class="fa-solid fa-circle-exclamation"></i> <?php echo htmlspecialchars($login_error); ?></div>
@@ -587,6 +589,7 @@ const UKM_DATA = ${dataString};
         <?php endif; ?>
     </main>
 
+    <?php if ($is_logged_in): ?>
     <!-- FOOTER NAVBAR PERSIS SEPERTI INDEX.HTML -->
     <footer>
         <div class="footer-container" style="padding: 1.5rem 1rem; background: var(--bg-secondary); border-top: 1px solid var(--border-color);">
@@ -601,6 +604,7 @@ const UKM_DATA = ${dataString};
             </div>
         </div>
     </footer>
+    <?php endif; ?>
 
     <script src="js/app.js?v=<?php echo time(); ?>"></script>
 </body>
