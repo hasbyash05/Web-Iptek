@@ -528,13 +528,13 @@ select {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-left: 20px;
-  border-left: 3px solid rgba(220, 224, 230, 0.6);
-  margin-left: 8px;
+  padding-left: 24px;
+  border-left: none;
+  margin-left: 0;
 }
 
 [data-theme="dark"] .nav-accordion-body {
-  border-left-color: rgba(255, 255, 255, 0.12);
+  border-left: none;
 }
 
 .nav-accordion-group.open .nav-accordion-body {
