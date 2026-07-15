@@ -10,10 +10,7 @@ $csrf_token = $_SESSION['csrf_token'];
 // ============================================================================
 // KONFIGURASI KEAMANAN & PASSWORD ADMIN (Hashed & Constant-Time Verified)
 // ============================================================================
-// Password default saat ini: 'kabinetterdepan'
-// Disimpan dalam bentuk Hash SHA-256 agar tidak terbaca plaintext di source code.
-// Jika ingin mengganti password, ganti nilai hash di bawah dengan hasil: hash('sha256', 'password_baru')
-$ADMIN_PASSWORD_HASH = 'bccfe7b82c50a835e5ce86723674366f179475d0bce554444aa0f7f08064a1dd'; // SHA-256 dari 'kabinetterdepan'
+$ADMIN_PASSWORD_HASH = 'bccfe7b82c50a835e5ce86723674366f179475d0bce554444aa0f7f08064a1dd';
 // ============================================================================
 
 // Handle Logout
@@ -630,7 +627,8 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     <?php if (isset($login_error)): ?>
                         <div
                             style="color: #ef4444; font-size: 0.9rem; margin-bottom: 1rem; background: #fef2f2; padding: 0.75rem; border-radius: 4px; border: 1px solid #fecaca;">
-                            <i class="fa-solid fa-circle-exclamation"></i> <?php echo htmlspecialchars($login_error); ?></div>
+                            <i class="fa-solid fa-circle-exclamation"></i> <?php echo htmlspecialchars($login_error); ?>
+                        </div>
                     <?php endif; ?>
 
                     <form method="POST" action="">
@@ -713,7 +711,8 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     <div class="admin-box">
                         <div class="tabs-admin">
                             <div class="tab-admin" :class="{active: activeTab === 'profil'}" @click="activeTab = 'profil'">
-                                <i class="fa-solid fa-circle-info"></i> Tentang</div>
+                                <i class="fa-solid fa-circle-info"></i> Tentang
+                            </div>
                             <div class="tab-admin" :class="{active: activeTab === 'departemen'}"
                                 @click="activeTab = 'departemen'"><i class="fa-solid fa-users-gear"></i> Departemen</div>
                             <div class="tab-admin" :class="{active: activeTab === 'articles'}"
