@@ -112,21 +112,50 @@ function switchTab(tabId) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function toggleMobileMenu(open) {
-    const navMenu = document.getElementById('navMenu');
-    const backdrop = document.getElementById('navBackdrop');
-    const toggle = document.getElementById('mobileToggle');
-    const isOpen = typeof open === 'boolean' ? open : !navMenu.classList.contains('mobile-open');
-    navMenu.classList.toggle('mobile-open', isOpen);
-    if (backdrop) backdrop.classList.toggle('show', isOpen);
-    if (toggle) toggle.setAttribute('aria-expanded', isOpen);
-}
+const isTouchOrCoarsePointer = () => {
+    return "ontouchstart" in window || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+};
 
-// Close mobile menu on Escape key
+window.openNavOverlay = function (e = null) {
+    if (e && e.type === "mouseenter" && isTouchOrCoarsePointer()) {
+        return;
+    }
+    const overlay = document.getElementById("navOverlay");
+    if (!overlay) return;
+    overlay.classList.add("active");
+    window.navOverlayOpenedAt = Date.now();
+};
+
+window.closeNavOverlay = function (force = false, e = null) {
+    if (!force && e && e.type === "mousemove" && isTouchOrCoarsePointer()) {
+        return;
+    }
+    if (
+        !force &&
+        window.navOverlayOpenedAt &&
+        Date.now() - window.navOverlayOpenedAt < 500
+    ) {
+        return;
+    }
+    const overlay = document.getElementById("navOverlay");
+    if (overlay) overlay.classList.remove("active");
+};
+
+window.navigateToTab = function (pageId, subTabId = null, depId = null) {
+    window.closeNavOverlay(true);
+    switchTab(pageId);
+    if (subTabId) {
+        setTimeout(() => switchSubTab(subTabId), 50);
+    }
+    if (depId) {
+        setTimeout(() => switchDepSubTab(depId), 50);
+    }
+};
+
+// Close overlay on Escape key
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        const nav = document.getElementById('navMenu');
-        if (nav && nav.classList.contains('mobile-open')) toggleMobileMenu(false);
+        window.closeNavOverlay(true);
     }
 });
 
