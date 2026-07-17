@@ -372,7 +372,7 @@ function renderSambutan(containerId) {
     sambutanGrid.innerHTML = `
         <div class="sambutan-card">
             <div class="sambutan-header">
-                <img src="${resolveImageUrl(pembina.photo)}" alt="${pembina.name}" class="sambutan-photo" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
+                <img src="${resolveImageUrl(pembina.photo)}" alt="${pembina.name}" class="sambutan-photo" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <div class="sambutan-meta">
                     <h4>${pembina.name}</h4>
                     <span>${pembina.title}</span>
@@ -387,7 +387,7 @@ function renderSambutan(containerId) {
 
         <div class="sambutan-card">
             <div class="sambutan-header">
-                <img src="${resolveImageUrl(ketua.photo)}" alt="${ketua.name}" class="sambutan-photo" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
+                <img src="${resolveImageUrl(ketua.photo)}" alt="${ketua.name}" class="sambutan-photo" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
                 <div class="sambutan-meta">
                     <h4>${ketua.name}</h4>
                     <span>${ketua.title}</span>
@@ -416,21 +416,21 @@ function renderDepartemen() {
             cardsHtml = `
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.ketuaWakil || fallbackImg)}" alt="Ketua dan Wakil Ketua" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                        <img src="${resolveImageUrl(fotoDep.ketuaWakil || fallbackImg)}" alt="Ketua dan Wakil Ketua" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Ketua & Wakil Ketua</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.sekretaris || fallbackImg)}" alt="Sekretaris" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                        <img src="${resolveImageUrl(fotoDep.sekretaris || fallbackImg)}" alt="Sekretaris" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Sekretaris</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.bendahara || fallbackImg)}" alt="Bendahara" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                        <img src="${resolveImageUrl(fotoDep.bendahara || fallbackImg)}" alt="Bendahara" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                     <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Bendahara</h3>
                 </div>
@@ -440,7 +440,7 @@ function renderDepartemen() {
             cardsHtml = `
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(divisiImg)}" alt="${dep.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                        <img src="${resolveImageUrl(divisiImg)}" alt="${dep.name}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                 </div>
             `;
@@ -610,7 +610,7 @@ function openArticleModal(articleId) {
             </div>
         </div>
         <div class="modal-article-image">
-            <img src="${resolveImageUrl(article.image)}" alt="${article.title}" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
+            <img src="${resolveImageUrl(article.image)}" alt="${article.title}" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
         </div>
         <div class="modal-article-text">
             ${article.content}
