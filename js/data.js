@@ -3,7 +3,7 @@
 // ============================================================================
 // Cara Pakai untuk Pengurus UKM:
 // 1. Buat tabel di Google Sheets dengan kolom pada Baris 1: 
-//    judul | kategori | penulis | tanggal | foto | ringkasan | isi
+//    judul | kategori | penulis | tanggal | foto | ringkasan | isi | link
 // 2. Di Google Sheets, klik menu: File -> Bagikan -> Publikasikan ke web (Publish to web)
 // 3. Pilih format "Comma-separated values (.csv)" lalu klik tombol Publish.
 // 4. Tempel (paste) link berakhiran .csv tersebut ke dalam tanda kutip di bawah ini:

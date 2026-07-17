@@ -67,7 +67,7 @@ function initTheme() {
     localStorage.removeItem('ukm_theme');
 }
 
-window.toggleTheme = function () {};
+window.toggleTheme = function () { };
 
 /* --- 2. Navigation & SPA Tab Switching --- */
 function switchTab(tabId) {
@@ -171,13 +171,13 @@ window.navigateToTab = function (pageId, subTabId = null, depId = null) {
 window.toggleNavAccordion = function (id) {
     const group = document.getElementById('accordion-' + id)?.closest('.nav-accordion-group');
     if (!group) return;
-    
+
     document.querySelectorAll('.nav-accordion-group.open').forEach(item => {
         if (item !== group) {
             item.classList.remove('open');
         }
     });
-    
+
     group.classList.toggle('open');
 };
 
@@ -620,6 +620,7 @@ function openArticleModal(articleId) {
             <div style="display: flex; gap: 0.5rem; align-items: center;">
                 <span style="font-size: 0.85rem; color: var(--text-muted);">Bagikan artikel:</span>
                 <button class="social-btn" onclick="shareArticleLink('${article.id}')" title="Salin Tautan" aria-label="Salin tautan artikel"><i class="fa-solid fa-link"></i></button>
+                ${article.webLink ? `<a href="${article.webLink.startsWith('http') ? article.webLink : 'https://' + article.webLink}" target="_blank" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; border-radius: 50px; margin-left: 0.5rem;"><i class="fa-solid fa-globe"></i> Link</a>` : ''}
             </div>
             <button class="btn btn-secondary" onclick="closeArticleModal()">
                 <i class="fa-solid fa-check"></i>
@@ -710,7 +711,8 @@ function initGoogleSheetsBlog() {
                         image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80",
                         summary: "",
                         content: "",
-                        pdfUrl: ""
+                        pdfUrl: "",
+                        webLink: ""
                     };
 
                     headers.forEach((h, idx) => {
@@ -721,6 +723,7 @@ function initGoogleSheetsBlog() {
                         else if (h.includes("date") || h.includes("tanggal")) artObj.date = val || artObj.date;
                         else if (h.includes("time") || h.includes("waktu")) artObj.readTime = val || artObj.readTime;
                         else if (h.includes("pdf") || h.includes("jurnal") || h.includes("unduh") || h.includes("berkas") || h.includes("file")) artObj.pdfUrl = val;
+                        else if (h === "link" || h.includes("link tes") || h.includes("link web") || h.includes("web tes") || h === "demo" || h === "prototype") artObj.webLink = val;
                         else if (h.includes("img") || h.includes("image") || h.includes("foto") || h.includes("gambar") || h.includes("photo") || h.includes("url") || h.includes("link") || h.includes("poster") || h.includes("thumb") || h.includes("dok") || h.includes("doc") || h.includes("pic") || h.includes("media")) {
                             if (val) {
                                 artObj.image = resolveImageUrl(val);
