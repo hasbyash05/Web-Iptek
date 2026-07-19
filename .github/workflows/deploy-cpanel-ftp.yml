@@ -1,0 +1,32 @@
+name: CD - Auto Deploy to cPanel via FTP (Optional)
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  ftp-deploy:
+    name: Deploy to Hosting Server via FTP/FTPS
+    runs-on: ubuntu-latest
+    # Workflow hanya berjalan otomatis apabila repository secrets (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) sudah dikonfigurasi di GitHub
+    if: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy via FTP-Deploy Action
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            README.md
+            AGENTS.md
