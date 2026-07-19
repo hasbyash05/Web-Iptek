@@ -545,6 +545,63 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
             word-break: break-all;
         }
 
+        .photo-mode-tabs {
+            display: inline-flex;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .photo-mode-btn {
+            background: transparent;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .photo-mode-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .photo-mode-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-card);
+        }
+
+        .photo-link-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-primary);
+            padding: 0.85rem 1.15rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        .photo-link-input {
+            width: 100%;
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            padding: 0.55rem 0.75rem !important;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .photo-link-input:focus {
+            outline: none;
+            border-color: var(--text-primary) !important;
+        }
+
         .photo-input-wrapper {
             display: flex;
             align-items: center;
@@ -946,28 +1003,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                                 </div>
                             </div>
 
-                            <div class="form-group">
-                                <label>Logo Kabinet Panacea</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'kabinet_logo'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto, 'kabinet', 'kabinet_logo')"
-                                    @click="handlePhotoClick(foto, 'kabinet')"
-                                    :class="{'is-dragover': dragOverKey === 'kabinet_logo'}">
-                                    
-                                    <img :src="foto.kabinet || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title">
-                                            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i>
-                                            <span>Drag & drop foto logo ke sini, atau klik untuk upload file</span>
-                                        </div>
-                                        <div class="photo-dropzone-sub">
-                                            <span v-if="foto.kabinet">File aktif: <code>{{ foto.kabinet }}</code></span>
-                                            <span v-else>Belum ada foto (menggunakan default)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <photo-input label="Logo Kabinet Panacea" v-model="foto.kabinet" :target-obj="foto" prop-key="kabinet" :upload-fn="uploadFileToServer"></photo-input>
 
                             <div class="form-group">
                                 <label>Filosofi & Deskripsi Kabinet</label>
@@ -992,149 +1028,15 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             <h3 class="section-title-admin">Foto Sampul Divisi (Departemen)</h3>
                             <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Drag dan drop foto secara langsung untuk mengganti foto sampul divisi. Foto akan langsung tersimpan dan dapat ditayangkan.</p>
 
-                            <div class="form-group">
-                                <label>Cover Pembina & Pelindung Organisasi</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_pembina'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'pembina', 'dep_pembina')"
-                                    @click="handlePhotoClick(foto.departemen, 'pembina')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_pembina'}">
-                                    <img :src="foto.departemen.pembina || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.pembina">File aktif: <code>{{ foto.departemen.pembina }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Pengurus Inti (Ketua & Wakil)</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_ketuaWakil'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'ketuaWakil', 'dep_ketuaWakil')"
-                                    @click="handlePhotoClick(foto.departemen, 'ketuaWakil')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_ketuaWakil'}">
-                                    <img :src="foto.departemen.ketuaWakil || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.ketuaWakil">File aktif: <code>{{ foto.departemen.ketuaWakil }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Sekretaris</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_sekretaris'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'sekretaris', 'dep_sekretaris')"
-                                    @click="handlePhotoClick(foto.departemen, 'sekretaris')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_sekretaris'}">
-                                    <img :src="foto.departemen.sekretaris || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.sekretaris">File aktif: <code>{{ foto.departemen.sekretaris }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Bendahara</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_bendahara'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'bendahara', 'dep_bendahara')"
-                                    @click="handlePhotoClick(foto.departemen, 'bendahara')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_bendahara'}">
-                                    <img :src="foto.departemen.bendahara || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.bendahara">File aktif: <code>{{ foto.departemen.bendahara }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Divisi Operasional</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_operasional'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'operasional', 'dep_operasional')"
-                                    @click="handlePhotoClick(foto.departemen, 'operasional')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_operasional'}">
-                                    <img :src="foto.departemen.operasional || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.operasional">File aktif: <code>{{ foto.departemen.operasional }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Divisi Kominfo</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_kominfo'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'kominfo', 'dep_kominfo')"
-                                    @click="handlePhotoClick(foto.departemen, 'kominfo')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_kominfo'}">
-                                    <img :src="foto.departemen.kominfo || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.kominfo">File aktif: <code>{{ foto.departemen.kominfo }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Divisi Perlengkapan</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_perlengkapan'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'perlengkapan', 'dep_perlengkapan')"
-                                    @click="handlePhotoClick(foto.departemen, 'perlengkapan')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_perlengkapan'}">
-                                    <img :src="foto.departemen.perlengkapan || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.perlengkapan">File aktif: <code>{{ foto.departemen.perlengkapan }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Divisi Humas</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_humas'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'humas', 'dep_humas')"
-                                    @click="handlePhotoClick(foto.departemen, 'humas')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_humas'}">
-                                    <img :src="foto.departemen.humas || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.humas">File aktif: <code>{{ foto.departemen.humas }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Cover Anggota Biasa</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'dep_anggota'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.departemen, 'anggota', 'dep_anggota')"
-                                    @click="handlePhotoClick(foto.departemen, 'anggota')"
-                                    :class="{'is-dragover': dragOverKey === 'dep_anggota'}">
-                                    <img :src="foto.departemen.anggota || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.departemen.anggota">File aktif: <code>{{ foto.departemen.anggota }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
+                            <photo-input label="Cover Pembina & Pelindung Organisasi" v-model="foto.departemen.pembina" :target-obj="foto.departemen" prop-key="pembina" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Pengurus Inti (Ketua & Wakil)" v-model="foto.departemen.ketuaWakil" :target-obj="foto.departemen" prop-key="ketuaWakil" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Sekretaris" v-model="foto.departemen.sekretaris" :target-obj="foto.departemen" prop-key="sekretaris" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Bendahara" v-model="foto.departemen.bendahara" :target-obj="foto.departemen" prop-key="bendahara" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Divisi Operasional" v-model="foto.departemen.operasional" :target-obj="foto.departemen" prop-key="operasional" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Divisi Kominfo" v-model="foto.departemen.kominfo" :target-obj="foto.departemen" prop-key="kominfo" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Divisi Perlengkapan" v-model="foto.departemen.perlengkapan" :target-obj="foto.departemen" prop-key="perlengkapan" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Divisi Humas" v-model="foto.departemen.humas" :target-obj="foto.departemen" prop-key="humas" :upload-fn="uploadFileToServer"></photo-input>
+                            <photo-input label="Cover Anggota Biasa" v-model="foto.departemen.anggota" :target-obj="foto.departemen" prop-key="anggota" :upload-fn="uploadFileToServer"></photo-input>
                         </div>
 
                         <!-- TAB: ARTIKEL -->
@@ -1207,7 +1109,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             setTimeout(() => { showToast.value = false; }, 4500);
                         };
 
-                        const uploadFileToServer = async (file, targetObj, propKey) => {
+                        const uploadFileToServer = async (file, targetObj, propKey, callback) => {
                             if (!file.type.startsWith('image/')) {
                                 triggerToast('Harap pilih file gambar (JPG, PNG, WEBP, GIF)', 'error');
                                 return;
@@ -1237,7 +1139,8 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                                 }
 
                                 if (result.status === 'success') {
-                                    targetObj[propKey] = result.url;
+                                    if (targetObj && propKey) targetObj[propKey] = result.url;
+                                    if (typeof callback === 'function') callback(result.url);
                                     triggerToast('Foto berhasil diunggah! Klik Simpan Perubahan untuk menayangkan.', 'success');
                                 } else {
                                     triggerToast(result.message || 'Gagal mengunggah foto.', 'error');
@@ -1355,11 +1258,96 @@ const UKM_DATA = ${dataString};
                             isUploading,
                             handlePhotoDrop,
                             handlePhotoClick,
+                            uploadFileToServer,
                             requestSave,
                             executeSaveToServer
                         };
                     }
-                }).mount('#app');
+                });
+
+                app.component('photo-input', {
+                    props: ['label', 'modelValue', 'targetObj', 'propKey', 'dropKey', 'uploadFn'],
+                    emits: ['update:modelValue'],
+                    setup(props, { emit }) {
+                        const mode = ref('upload');
+                        const isDrag = ref(false);
+
+                        const onDrop = async (event) => {
+                            isDrag.value = false;
+                            const files = event.dataTransfer?.files;
+                            if (files && files.length > 0 && props.uploadFn) {
+                                await props.uploadFn(files[0], props.targetObj || {}, props.propKey || 'photo', (url) => {
+                                    emit('update:modelValue', url);
+                                });
+                            }
+                        };
+
+                        const onClick = () => {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+                            input.onchange = async (e) => {
+                                const files = e.target.files;
+                                if (files && files.length > 0 && props.uploadFn) {
+                                    await props.uploadFn(files[0], props.targetObj || {}, props.propKey || 'photo', (url) => {
+                                        emit('update:modelValue', url);
+                                    });
+                                }
+                            };
+                            input.click();
+                        };
+
+                        const onLinkChange = (e) => {
+                            let val = e.target.value;
+                            const fileIdMatch = val.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || val.match(/id=([a-zA-Z0-9_-]+)/);
+                            if (fileIdMatch && fileIdMatch[1] && val.includes('drive.google.com')) {
+                                val = `https://drive.google.com/uc?export=view&id=${fileIdMatch[1]}`;
+                            }
+                            emit('update:modelValue', val);
+                            if (props.targetObj && props.propKey) {
+                                props.targetObj[props.propKey] = val;
+                            }
+                        };
+
+                        return { mode, isDrag, onDrop, onClick, onLinkChange };
+                    },
+                    template: `
+                        <div class="form-group photo-input-wrapper-card" style="margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                                <label style="margin-bottom: 0; font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">{{ label }}</label>
+                                <div class="photo-mode-tabs">
+                                    <button type="button" :class="['photo-mode-btn', {active: mode === 'upload'}]" @click="mode = 'upload'"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Foto</button>
+                                    <button type="button" :class="['photo-mode-btn', {active: mode === 'link'}]" @click="mode = 'link'"><i class="fa-solid fa-link"></i> Link Foto</button>
+                                </div>
+                            </div>
+
+                            <!-- MODE: UPLOAD -->
+                            <div v-if="mode === 'upload'" class="photo-dropzone"
+                                @dragover.prevent="isDrag = true"
+                                @dragleave.prevent="isDrag = false"
+                                @drop.prevent="onDrop"
+                                @click="onClick"
+                                :class="{'is-dragover': isDrag}">
+                                <img :src="modelValue || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
+                                <div class="photo-dropzone-content">
+                                    <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto di sini, atau klik untuk pilih file komputer</span></div>
+                                    <div class="photo-dropzone-sub"><span v-if="modelValue">File aktif: <code>{{ modelValue }}</code></span><span v-else>Belum ada foto</span></div>
+                                </div>
+                            </div>
+
+                            <!-- MODE: LINK -->
+                            <div v-else class="photo-link-box">
+                                <img :src="modelValue || 'img/logo.jpg'" class="photo-dropzone-thumb" style="width: 70px; height: 55px; flex-shrink: 0;" onerror="this.src='img/logo.jpg'">
+                                <div style="flex: 1;">
+                                    <input type="text" :value="modelValue" @input="onLinkChange" placeholder="Tempel link foto (misal URL Google Drive atau gambar dari web...)" class="photo-link-input" />
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;"><i class="fa-brands fa-google-drive" style="color: #4285F4;"></i> Link Google Drive akan otomatis dikonversi agar langsung tampil di website.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                });
+
+                app.mount('#app');
             </script>
         <?php endif; ?>
     </main>
