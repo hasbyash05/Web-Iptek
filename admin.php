@@ -854,8 +854,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             </div>
                             <div class="tab-admin" :class="{active: activeTab === 'departemen'}"
                                 @click="activeTab = 'departemen'"><i class="fa-solid fa-users-gear"></i> Departemen</div>
-                            <div class="tab-admin" :class="{active: activeTab === 'sambutan'}"
-                                @click="activeTab = 'sambutan'"><i class="fa-solid fa-images"></i> Sambutan & Banner</div>
                             <div class="tab-admin" :class="{active: activeTab === 'articles'}"
                                 @click="activeTab = 'articles'"><i class="fa-solid fa-newspaper"></i> Artikel</div>
                         </div>
@@ -1139,76 +1137,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             </div>
                         </div>
 
-                        <!-- TAB: SAMBUTAN & BANNER -->
-                        <div v-show="activeTab === 'sambutan'">
-                            <h3 class="section-title-admin">Foto & Teks Sambutan</h3>
-                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Atur foto dan pesan sambutan dari Pembina dan Ketua Umum UKM IPTEK.</p>
-
-                            <h4 style="margin-bottom:1rem; color:var(--text-primary);">Sambutan Pembina & Pelindung Organisasi</h4>
-                            <div class="form-group">
-                                <label>Foto Sambutan Pembina</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'sam_pembina'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.sambutan, 'pembina', 'sam_pembina')"
-                                    @click="handlePhotoClick(foto.sambutan, 'pembina')"
-                                    :class="{'is-dragover': dragOverKey === 'sam_pembina'}">
-                                    <img :src="foto.sambutan.pembina || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto pembina di sini, atau klik untuk upload</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.sambutan.pembina">File aktif: <code>{{ foto.sambutan.pembina }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h4 style="margin-top:2.5rem; margin-bottom:1rem; color:var(--text-primary);">Sambutan Ketua Umum</h4>
-                            <div class="form-group">
-                                <label>Foto Sambutan Ketua Umum</label>
-                                <div class="photo-dropzone"
-                                    @dragover.prevent="dragOverKey = 'sam_ketua'"
-                                    @dragleave.prevent="dragOverKey = null"
-                                    @drop.prevent="handlePhotoDrop($event, foto.sambutan, 'ketua', 'sam_ketua')"
-                                    @click="handlePhotoClick(foto.sambutan, 'ketua')"
-                                    :class="{'is-dragover': dragOverKey === 'sam_ketua'}">
-                                    <img :src="foto.sambutan.ketua || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                    <div class="photo-dropzone-content">
-                                        <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto ketua di sini, atau klik untuk upload</span></div>
-                                        <div class="photo-dropzone-sub"><span v-if="foto.sambutan.ketua">File aktif: <code>{{ foto.sambutan.ketua }}</code></span><span v-else>Belum ada foto</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h3 class="section-title-admin" style="margin-top: 3.5rem;">Banner Utama Beranda (Carousel Slides)</h3>
-                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Atur foto latar belakang banner beranda dengan drag dan drop.</p>
-
-                            <div v-for="(slide, index) in data.heroSlides" :key="'slide-'+index" style="background: var(--bg-primary); padding: 1.25rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 1.5rem;">
-                                <h4 style="margin-bottom:1rem; color:var(--text-primary);">Slide #{{ index + 1 }}</h4>
-                                <div class="form-group">
-                                    <label>Foto Latar Banner Slide #{{ index + 1 }}</label>
-                                    <div class="photo-dropzone"
-                                        @dragover.prevent="dragOverKey = 'slide_' + index"
-                                        @dragleave.prevent="dragOverKey = null"
-                                        @drop.prevent="handlePhotoDrop($event, data.heroSlides[index], 'image', 'slide_' + index)"
-                                        @click="handlePhotoClick(data.heroSlides[index], 'image')"
-                                        :class="{'is-dragover': dragOverKey === 'slide_' + index}">
-                                        <img :src="data.heroSlides[index].image || 'img/logo.jpg'" class="photo-dropzone-thumb" onerror="this.src='img/logo.jpg'">
-                                        <div class="photo-dropzone-content">
-                                            <div class="photo-dropzone-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary);"></i><span>Drag & drop foto slide di sini, atau klik untuk upload</span></div>
-                                            <div class="photo-dropzone-sub"><span v-if="data.heroSlides[index].image">File aktif: <code>{{ data.heroSlides[index].image }}</code></span><span v-else>Belum ada foto</span></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row-admin">
-                                    <div class="col-admin">
-                                        <div class="form-group"><label>Judul Slide</label><input v-model="data.heroSlides[index].title" type="text" /></div>
-                                    </div>
-                                    <div class="col-admin">
-                                        <div class="form-group"><label>Subjudul Slide</label><input v-model="data.heroSlides[index].subtitle" type="text" /></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- TAB: ARTIKEL -->
                         <div v-show="activeTab === 'articles'">
                             <h3 class="section-title-admin">Pengaturan Sistem Berita / Artikel</h3>
@@ -1351,12 +1279,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                             showConfirmModal.value = false;
                             isSaving.value = true;
 
-                            // Sync FOTO_WEBSITE to match the dynamic edits
-                            if (data.value.heroSlides && data.value.heroSlides.length >= 3) {
-                                foto.value.heroBanner[0] = data.value.heroSlides[0].image;
-                                foto.value.heroBanner[1] = data.value.heroSlides[1].image;
-                                foto.value.heroBanner[2] = data.value.heroSlides[2].image;
-                            }
                             if (data.value.kabinet) {
                                 data.value.kabinet.logo = foto.value.kabinet;
                             }

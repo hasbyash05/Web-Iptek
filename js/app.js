@@ -34,7 +34,6 @@ function resolveImageUrl(url) {
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     renderProfilData();
-    initCarousel();
     renderDepartemen();
     renderArticles('all');
     renderHomeLatestArticles();
@@ -314,125 +313,7 @@ function handleFormSubmit(event) {
     event.target.reset();
 }
 
-function showToast(message) {
-    const toast = document.getElementById('toastNotification');
-    const toastMsg = document.getElementById('toastMessage');
-
-    if (toast && toastMsg) {
-        toastMsg.textContent = message;
-        toast.classList.add('show');
-
-        setTimeout(() => {
-            toast.classList.remove('show');
-        }, 4500);
-    }
-}
-
-/* --- 8. Feature Carousel / Slider (Inspired by UKMPP) --- */
-let currentSlideIndex = 0;
-let slideInterval = null;
-
-function initCarousel() {
-    renderCarousel();
-    startSlideInterval();
-}
-
-function renderCarousel() {
-    const track = document.getElementById('heroCarouselTrack');
-    const dotsContainer = document.getElementById('carouselDots');
-    if (!track || !dotsContainer || !UKM_DATA.heroSlides) return;
-
-    track.innerHTML = UKM_DATA.heroSlides.map((slide, idx) => `
-        <div class="carousel-slide ${idx === currentSlideIndex ? 'active' : ''}">
-            <div class="slide-bg">
-                <img src="${resolveImageUrl(slide.image)}" alt="" loading="lazy" aria-hidden="true" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
-                <div class="slide-overlay"></div>
-            </div>
-            <div class="slide-content">
-                <span class="slide-badge"><i class="fa-solid fa-star"></i> ${slide.badge}</span>
-                <h3>${slide.title}</h3>
-                <h4>${slide.subtitle}</h4>
-                <p>${slide.description}</p>
-                <button class="btn btn-primary" data-cta="${slide.ctaAction}" style="margin-top: 1rem;">
-                    <span>${slide.ctaText}</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-    `).join('');
-
-    dotsContainer.innerHTML = UKM_DATA.heroSlides.map((_, idx) => `
-        <span class="dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToCarouselSlide(${idx})"></span>
-    `).join('');
-}
-
-function startSlideInterval() {
-    if (slideInterval) clearInterval(slideInterval);
-    slideInterval = setInterval(() => {
-        nextCarouselSlide();
-    }, 6000);
-}
-
-function nextCarouselSlide() {
-    if (!UKM_DATA.heroSlides) return;
-    currentSlideIndex = (currentSlideIndex + 1) % UKM_DATA.heroSlides.length;
-    renderCarousel();
-    startSlideInterval();
-}
-
-function prevCarouselSlide() {
-    if (!UKM_DATA.heroSlides) return;
-    currentSlideIndex = (currentSlideIndex - 1 + UKM_DATA.heroSlides.length) % UKM_DATA.heroSlides.length;
-    renderCarousel();
-    startSlideInterval();
-}
-
-function goToCarouselSlide(index) {
-    currentSlideIndex = index;
-    renderCarousel();
-    startSlideInterval();
-}
-
-/* --- 9. Render Sambutan Pembina & Ketua --- */
-function renderSambutan(containerId) {
-    const sambutanGrid = document.getElementById(containerId);
-    if (!sambutanGrid || !UKM_DATA.sambutan) return;
-
-    const { pembina, ketua } = UKM_DATA.sambutan;
-    sambutanGrid.innerHTML = `
-        <div class="sambutan-card">
-            <div class="sambutan-header">
-                <img src="${resolveImageUrl(pembina.photo)}" alt="${pembina.name}" class="sambutan-photo" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
-                <div class="sambutan-meta">
-                    <h4>${pembina.name}</h4>
-                    <span>${pembina.title}</span>
-                </div>
-            </div>
-            <div class="sambutan-quote">
-                <i class="fa-solid fa-quote-left quote-icon"></i>
-                <p><em>"${pembina.quote}"</em></p>
-            </div>
-            <p class="sambutan-message">${pembina.message}</p>
-        </div>
-
-        <div class="sambutan-card">
-            <div class="sambutan-header">
-                <img src="${resolveImageUrl(ketua.photo)}" alt="${ketua.name}" class="sambutan-photo" loading="lazy" onerror="this.onerror=null; this.src='${resolveImageUrl(UKM_DATA.fotoWebsite?.defaultImage)}';">
-                <div class="sambutan-meta">
-                    <h4>${ketua.name}</h4>
-                    <span>${ketua.title}</span>
-                </div>
-            </div>
-            <div class="sambutan-quote">
-                <i class="fa-solid fa-quote-left quote-icon"></i>
-                <p><em>"${ketua.quote}"</em></p>
-            </div>
-            <p class="sambutan-message">${ketua.message}</p>
-        </div>
-    `;
-}
-
-/* --- 10. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
+/* --- 8. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
 function renderDepartemen() {
     const container = document.getElementById('departemenSubTabsContainer');
     if (!container || !UKM_DATA.departemen) return;
