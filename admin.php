@@ -10,7 +10,7 @@ $csrf_token = $_SESSION['csrf_token'];
 // ============================================================================
 // KONFIGURASI KEAMANAN & PASSWORD ADMIN (Hashed & Constant-Time Verified)
 // ============================================================================
-$ADMIN_PASSWORD_HASH = 'bccfe7b82c50a835e5ce86723674366f179475d0bce554444aa0f7f08064a1dd';
+$ADMIN_PASSWORD_HASH = 'b582ef62463b1002549963cddf078d1b50eabe68fe9ce22e2c28f67ae427d797';
 // ============================================================================
 
 // Handle Logout
