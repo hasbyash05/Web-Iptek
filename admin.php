@@ -1067,7 +1067,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                 window.CSRF_TOKEN = "<?php echo htmlspecialchars($csrf_token); ?>";
                 const { createApp, ref } = Vue;
 
-                createApp({
+                const app = createApp({
                     setup() {
                         const activeTab = ref('profil');
                         const isSaving = ref(false);
