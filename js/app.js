@@ -33,6 +33,7 @@ function resolveImageUrl(url) {
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    applyLanguage();
     renderProfilData();
     renderDepartemen();
     renderArticles('all');
@@ -67,6 +68,98 @@ function initTheme() {
 }
 
 window.toggleTheme = function () { };
+
+/* --- 1.5 Language Controller --- */
+const LANG_DICTIONARY = {
+    id: {
+        nav_explore: "JELAJAHI WEB",
+        nav_home: "Beranda",
+        nav_about: "Tentang",
+        nav_dept: "Departemen",
+        nav_art: "Artikel",
+        nav_contact: "Kontak",
+        nav_others: "LAINNYA & PENGATURAN",
+        nav_lang_btn: "Bahasa: English (EN)",
+        nav_admin: "Panel Admin CMS",
+        
+        hero_unit: "UNIT KEGIATAN MAHASISWA",
+        hero_univ: "ILMU PENGETAHUAN DAN TEKNOLOGI",
+        hero_sub: "BERSINERGI, CERDAS, BERKUALITAS",
+        
+        home_about_label: "Tentang Kami",
+        home_about_title: "Pusat Inovasi & Penalaran Mahasiswa Kesehatan",
+        home_about_desc: "UKM Ilmu Pengetahuan dan Teknologi (IPTEK) STIKES Semarang didirikan sebagai wadah penggerak potensi, nalar kritis, serta kreativitas mahasiswa dalam menghadapi transformasi teknologi medis modern di Indonesia.",
+        home_about_btn: "Pelajari Visi & Tujuan",
+        
+        art_sec_title: "Publikasi & Artikel Ilmiah",
+        art_sec_sub: "Kumpulan karya ilmiah, hasil riset elektromedika, opini teknologi, serta berita kegiatan terbaru dari kader UKM IPTEK STIKES Semarang.",
+        art_search_placeholder: "Cari artikel berdasarkan judul atau kata kunci...",
+        
+        kontak_title: "Sekretariat & Saluran Resmi",
+        kontak_lead: "Kunjungi kesekretariatan kami atau hubungi UKM IPTEK STIKES Semarang melalui saluran komunikasi resmi di bawah ini pada jam kerja operasional kampus.",
+        kontak_addr_title: "Alamat Kampus",
+        kontak_addr_desc: "Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang",
+        kontak_addr_btn: "Lihat di Google Maps"
+    },
+    en: {
+        nav_explore: "EXPLORE WEB",
+        nav_home: "Home",
+        nav_about: "About",
+        nav_dept: "Departments",
+        nav_art: "Articles",
+        nav_contact: "Contact",
+        nav_others: "OTHERS & SETTINGS",
+        nav_lang_btn: "Language: Indonesia (ID)",
+        nav_admin: "CMS Admin Panel",
+        
+        hero_unit: "STUDENT ACTIVITY UNIT",
+        hero_univ: "SCIENCE AND TECHNOLOGY (IPTEK)",
+        hero_sub: "SYNERGIZING, SMART, HIGH QUALITY",
+        
+        home_about_label: "About Us",
+        home_about_title: "Center for Healthcare Student Innovation & Reasoning",
+        home_about_desc: "The Student Activity Unit for Science and Technology (IPTEK) at STIKES Semarang was founded as a driving force for student potential, critical reasoning, and creativity in facing modern medical technology transformations in Indonesia.",
+        home_about_btn: "Explore Vision & Objectives",
+        
+        art_sec_title: "Publications & Scientific Articles",
+        art_sec_sub: "A collection of scientific papers, electromedical research results, technology opinions, and the latest activity reports from UKM IPTEK STIKES Semarang members.",
+        art_search_placeholder: "Search articles by title or keyword...",
+        
+        kontak_title: "Secretariat & Official Channels",
+        kontak_lead: "Visit our secretariat or contact UKM IPTEK STIKES Semarang via official communication channels below during campus operational working hours.",
+        kontak_addr_title: "Campus Address",
+        kontak_addr_desc: "Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Semarang City",
+        kontak_addr_btn: "View on Google Maps"
+    }
+};
+
+let currentLang = localStorage.getItem('ukm_lang') || 'id';
+
+function applyLanguage() {
+    const dict = LANG_DICTIONARY[currentLang] || LANG_DICTIONARY.id;
+    
+    document.querySelectorAll('[data-lang]').forEach(el => {
+        const key = el.getAttribute('data-lang');
+        if (dict[key]) {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                el.placeholder = dict[key];
+            } else {
+                el.innerText = dict[key];
+            }
+        }
+    });
+
+    const switchText = document.getElementById('langSwitchText');
+    if (switchText && dict.nav_lang_btn) {
+        switchText.innerText = dict.nav_lang_btn;
+    }
+}
+
+window.toggleLanguage = function () {
+    currentLang = currentLang === 'id' ? 'en' : 'id';
+    localStorage.setItem('ukm_lang', currentLang);
+    applyLanguage();
+};
 
 /* --- 2. Navigation & SPA Tab Switching --- */
 function switchTab(tabId) {

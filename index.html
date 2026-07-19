@@ -195,8 +195,12 @@
                         <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak</div>
                     </div>
                     <div class="nav-right-group">
-                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
-                        <div class="nav-small-item" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);">Panel Admin CMS</div>
+                        <span data-lang="nav_others" style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
+                        <div class="nav-small-item lang-switch-item" onclick="toggleLanguage()" style="color: #000000; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="langSwitchText">Bahasa: English (EN)</span>
+                        </div>
+                        <div class="nav-small-item" data-lang="nav_admin" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);">Panel Admin CMS</div>
                     </div>
                 </div>
             </div>
@@ -212,9 +216,9 @@
                 <div class="minimal-hero" id="minimalHero">
                     <canvas id="heroSequenceCanvas" class="hero-sequence-canvas" aria-hidden="true"></canvas>
                     <div class="minimal-hero-content">
-                        <div class="minimal-hero-top">UNIT KEGIATAN MAHASISWA</div>
-                        <h1 class="minimal-hero-main">ILMU PENGETAHUAN DAN TEKNOLOGI</h1>
-                        <div class="minimal-hero-sub">BERSINERGI, CERDAS, BERKUALITAS</div>
+                        <div class="minimal-hero-top" data-lang="hero_unit">UNIT KEGIATAN MAHASISWA</div>
+                        <h1 class="minimal-hero-main" data-lang="hero_univ">ILMU PENGETAHUAN DAN TEKNOLOGI</h1>
+                        <div class="minimal-hero-sub" data-lang="hero_sub">BERSINERGI, CERDAS, BERKUALITAS</div>
                     </div>
                 </div>
             </div>
@@ -223,20 +227,20 @@
             <div class="home-section"
                 style="padding: 5rem 1.5rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color);">
                 <div style="max-width: 1000px; margin: 0 auto; text-align: left;">
-                    <span
+                    <span data-lang="home_about_label"
                         style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem;">Tentang
                         Kami</span>
-                    <h2
+                    <h2 data-lang="home_about_title"
                         style="font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); line-height: 1.25; margin-bottom: 1.25rem;">
                         Pusat Inovasi & Penalaran Mahasiswa Kesehatan
                     </h2>
-                    <p
+                    <p data-lang="home_about_desc"
                         style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem; max-width: 800px;">
                         UKM Ilmu Pengetahuan dan Teknologi (IPTEK) STIKES Semarang didirikan sebagai wadah penggerak
                         potensi, nalar kritis, serta kreativitas mahasiswa dalam menghadapi transformasi teknologi
                         medis modern di Indonesia.
                     </p>
-                    <a onclick="navigateToTab('profil', 'visi-misi')" class="btn-home-link"
+                    <a onclick="navigateToTab('profil', 'visi-misi')" class="btn-home-link" data-lang="home_about_btn"
                         style="cursor: pointer; padding-left: 0;">
                         Pelajari Visi & Tujuan
                     </a>
@@ -452,8 +456,8 @@
         <!-- 4. ARTIKEL TAB -->
         <section id="tab-articles" class="tab-section">
             <div class="section-header">
-                <h2 class="section-title">Publikasi & Artikel Ilmiah</h2>
-                <p class="section-subtitle">
+                <h2 class="section-title" data-lang="art_sec_title">Publikasi & Artikel Ilmiah</h2>
+                <p class="section-subtitle" data-lang="art_sec_sub">
                     Kumpulan karya ilmiah, hasil riset elektromedika, opini teknologi, serta berita kegiatan terbaru
                     dari kader UKM IPTEK STIKES Semarang.
                 </p>
@@ -461,7 +465,7 @@
 
             <!-- Search Bar -->
             <div style="max-width: 500px; margin: 0 auto 2.5rem auto; position: relative;">
-                <input type="text" id="articleSearchInput" class="form-control"
+                <input type="text" id="articleSearchInput" class="form-control" data-lang="art_search_placeholder"
                     placeholder="Cari artikel berdasarkan judul atau kata kunci..."
                     style="padding-left: 2.75rem; border-radius: 50px;"
                     oninput="renderArticles(currentArticleCategory, this.value)">
@@ -479,8 +483,8 @@
         <!-- 5. KONTAK TAB -->
         <section id="tab-kontak" class="tab-section">
             <div class="editorial-hero" style="margin-bottom: 3.5rem;">
-                <h2 class="editorial-title">Sekretariat & Saluran Resmi</h2>
-                <p class="editorial-lead">
+                <h2 class="editorial-title" data-lang="kontak_title">Sekretariat & Saluran Resmi</h2>
+                <p class="editorial-lead" data-lang="kontak_lead">
                     Kunjungi kesekretariatan kami atau hubungi UKM IPTEK STIKES Semarang melalui saluran komunikasi
                     resmi di bawah ini pada jam kerja operasional kampus.
                 </p>
@@ -490,11 +494,11 @@
                 <a href="https://maps.app.goo.gl/JVFoKwwowv8uGeCCA" target="_blank" rel="noopener noreferrer"
                     class="contact-channel-card">
                     <div class="channel-header">
-                        <span class="channel-title">Alamat Kampus</span>
+                        <span class="channel-title" data-lang="kontak_addr_title">Alamat Kampus</span>
                         <i class="fa-solid fa-up-right-from-square channel-link-icon"></i>
                     </div>
-                    <p class="channel-body">Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang</p>
-                    <div class="channel-footer"><i class="fa-solid fa-location-dot"></i> Lihat di Google Maps</div>
+                    <p class="channel-body" data-lang="kontak_addr_desc">Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang</p>
+                    <div class="channel-footer" data-lang="kontak_addr_btn"><i class="fa-solid fa-location-dot"></i> Lihat di Google Maps</div>
                 </a>
 
                 <a href="tel:02470765551" class="contact-channel-card">
