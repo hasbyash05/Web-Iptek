@@ -585,19 +585,6 @@ select {
   color: var(--accent-primary);
 }
 
-html[data-theme="light"] .lang-switch-item,
-:root:not([data-theme="dark"]) .lang-switch-item {
-  color: #000000 !important;
-}
-
-html[data-theme="dark"] .lang-switch-item {
-  color: #ffffff !important;
-}
-
-.lang-switch-item:hover {
-  opacity: 0.7;
-}
-
 .close-btn {
   position: absolute;
   top: 30px;

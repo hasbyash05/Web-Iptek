@@ -115,8 +115,8 @@
                 </div>
                 <div class="brand-divider"></div>
                 <div class="brand-text">
-                    <div class="brand-title">UNIT KEGIATAN MAHASISWA</div>
-                    <div class="brand-subtitle">ILMU PENGETAHUAN DAN TEKNOLOGI</div>
+                    <div class="brand-title" data-i18n="hero_unit">UNIT KEGIATAN MAHASISWA</div>
+                    <div class="brand-subtitle" data-i18n="hero_univ">ILMU PENGETAHUAN DAN TEKNOLOGI</div>
                 </div>
             </div>
 
@@ -137,25 +137,25 @@
             <div class="nav-overlay-content" onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
                 <div class="nav-overlay-inner">
                     <div class="nav-left-group">
-                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Jelajahi Web</span>
-                        <div class="nav-overlay-item" onclick="navigateToTab('home')">Beranda</div>
+                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;" data-i18n="nav_explore">Jelajahi Web</span>
+                        <div class="nav-overlay-item" onclick="navigateToTab('home')" data-i18n="nav_home">Beranda</div>
                         
                         <!-- Accordion: Tentang -->
                         <div class="nav-accordion-group">
                             <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('profil')">
-                                <span>Tentang</span>
+                                <span data-i18n="nav_about">Tentang</span>
                             </div>
                             <div class="nav-accordion-body" id="accordion-profil">
-                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'latar-belakang')">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'latar-belakang')" data-i18n="nav_sub_lb">
                                     Latar Belakang
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'visi-misi')">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'visi-misi')" data-i18n="nav_sub_status">
                                     Status Organisasi & Tujuan
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'arti-lambang')">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'arti-lambang')" data-i18n="nav_sub_lambang">
                                     Arti Lambang
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'kabinet')">
+                                <div class="nav-sub-item" onclick="navigateToTab('profil', 'kabinet')" data-i18n="nav_sub_kabinet">
                                     Kabinet
                                 </div>
                             </div>
@@ -164,43 +164,40 @@
                         <!-- Accordion: Departemen -->
                         <div class="nav-accordion-group">
                             <div class="nav-overlay-item nav-accordion-header" onclick="toggleNavAccordion('departemen')">
-                                <span>Departemen</span>
+                                <span data-i18n="nav_dep">Departemen</span>
                             </div>
                             <div class="nav-accordion-body" id="accordion-departemen">
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'inti')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'inti')" data-i18n="nav_sub_inti">
                                     Pengurus Inti
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'pembina')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'pembina')" data-i18n="nav_sub_pembina">
                                     Pembina
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'operasional')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'operasional')" data-i18n="nav_sub_operasional">
                                     Operasional
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'kominfo')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'kominfo')" data-i18n="nav_sub_kominfo">
                                     Komunikasi & Informasi
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'perlengkapan')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'perlengkapan')" data-i18n="nav_sub_perlengkapan">
                                     Perlengkapan
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'humas')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'humas')" data-i18n="nav_sub_humas">
                                     Humas
                                 </div>
-                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'anggota')">
+                                <div class="nav-sub-item" onclick="navigateToTab('departemen', null, 'anggota')" data-i18n="nav_sub_anggota">
                                     Anggota
                                 </div>
                             </div>
                         </div>
 
-                        <div class="nav-overlay-item" onclick="navigateToTab('articles')">Artikel</div>
-                        <div class="nav-overlay-item" onclick="navigateToTab('kontak')">Kontak</div>
+                        <div class="nav-overlay-item" onclick="navigateToTab('articles')" data-i18n="nav_articles">Artikel</div>
+                        <div class="nav-overlay-item" onclick="navigateToTab('kontak')" data-i18n="nav_contact">Kontak</div>
                     </div>
                     <div class="nav-right-group">
-                        <span data-lang="nav_others" style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
-                        <div class="nav-small-item lang-switch-item" onclick="toggleLanguage()" style="color: #000000; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;">
-                            <i class="fa-solid fa-globe"></i>
-                            <span id="langSwitchText">Bahasa: English (EN)</span>
-                        </div>
-                        <div class="nav-small-item" data-lang="nav_admin" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);">Panel Admin CMS</div>
+                        <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;" data-i18n="nav_more">Lainnya & Pengaturan</span>
+                        <div class="nav-small-item" id="langBtnTextWeb" onclick="toggleLanguage()" style="color: #111111; font-weight: 600; cursor: pointer;">Bahasa Indonesia</div>
+                        <div class="nav-small-item" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);" data-i18n="nav_admin">Panel Admin CMS</div>
                     </div>
                 </div>
             </div>
@@ -216,9 +213,9 @@
                 <div class="minimal-hero" id="minimalHero">
                     <canvas id="heroSequenceCanvas" class="hero-sequence-canvas" aria-hidden="true"></canvas>
                     <div class="minimal-hero-content">
-                        <div class="minimal-hero-top" data-lang="hero_unit">UNIT KEGIATAN MAHASISWA</div>
-                        <h1 class="minimal-hero-main" data-lang="hero_univ">ILMU PENGETAHUAN DAN TEKNOLOGI</h1>
-                        <div class="minimal-hero-sub" data-lang="hero_sub">BERSINERGI, CERDAS, BERKUALITAS</div>
+                        <div class="minimal-hero-top" data-i18n="hero_unit">UNIT KEGIATAN MAHASISWA</div>
+                        <h1 class="minimal-hero-main" data-i18n="hero_univ">ILMU PENGETAHUAN DAN TEKNOLOGI</h1>
+                        <div class="minimal-hero-sub" data-i18n="hero_sub">BERSINERGI, CERDAS, BERKUALITAS</div>
                     </div>
                 </div>
             </div>
@@ -227,20 +224,20 @@
             <div class="home-section"
                 style="padding: 5rem 1.5rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color);">
                 <div style="max-width: 1000px; margin: 0 auto; text-align: left;">
-                    <span data-lang="home_about_label"
+                    <span data-i18n="home_about_label"
                         style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem;">Tentang
                         Kami</span>
-                    <h2 data-lang="home_about_title"
+                    <h2 data-i18n="home_about_title"
                         style="font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); line-height: 1.25; margin-bottom: 1.25rem;">
                         Pusat Inovasi & Penalaran Mahasiswa Kesehatan
                     </h2>
-                    <p data-lang="home_about_desc"
+                    <p data-i18n="home_about_desc"
                         style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem; max-width: 800px;">
                         UKM Ilmu Pengetahuan dan Teknologi (IPTEK) STIKES Semarang didirikan sebagai wadah penggerak
                         potensi, nalar kritis, serta kreativitas mahasiswa dalam menghadapi transformasi teknologi
                         medis modern di Indonesia.
                     </p>
-                    <a onclick="navigateToTab('profil', 'visi-misi')" class="btn-home-link" data-lang="home_about_btn"
+                    <a onclick="navigateToTab('profil', 'visi-misi')" class="btn-home-link" data-i18n="home_about_btn"
                         style="cursor: pointer; padding-left: 0;">
                         Pelajari Visi & Tujuan
                     </a>
@@ -253,10 +250,10 @@
                 style="padding: 5rem 1.5rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);">
                 <div style="max-width: 1000px; margin: 0 auto;">
                     <div style="text-align: center; max-width: 700px; margin: 0 auto 3.5rem auto;">
-                        <span
+                        <span data-i18n="home_focus_label"
                             style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem;">Fokus
                             & Output</span>
-                        <h2
+                        <h2 data-i18n="home_focus_title"
                             style="font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); line-height: 1.25;">
                             Pilar Karya & Pengembangan Nalar
                         </h2>
@@ -267,12 +264,12 @@
                             <div class="pillar-header">
                                 <span class="pillar-num">01</span>
                             </div>
-                            <h3 class="pillar-title">Riset & Artikel Ilmiah</h3>
-                            <p class="pillar-desc">
+                            <h3 class="pillar-title" data-i18n="pillar_1_title">Riset & Artikel Ilmiah</h3>
+                            <p class="pillar-desc" data-i18n="pillar_1_desc">
                                 Wadah publikasi kajian medis, buletin ilmiah, dan analisis kritis terhadap isu-isu
                                 kesehatan terkini di masyarakat.
                             </p>
-                            <a onclick="switchTab('articles')" class="pillar-cta"
+                            <a onclick="switchTab('articles')" class="pillar-cta" data-i18n="pillar_1_cta"
                                 style="cursor: pointer; text-decoration: none;">Baca Karya Ilmiah</a>
                         </div>
 
@@ -280,12 +277,12 @@
                             <div class="pillar-header">
                                 <span class="pillar-num">02</span>
                             </div>
-                            <h3 class="pillar-title">Inovasi Teknologi Medis</h3>
-                            <p class="pillar-desc">
+                            <h3 class="pillar-title" data-i18n="pillar_2_title">Inovasi Teknologi Medis</h3>
+                            <p class="pillar-desc" data-i18n="pillar_2_desc">
                                 Pengembangan ide alat kesehatan tepat guna dan pemanfaatan teknologi informasi untuk
                                 pelayanan medis modern.
                             </p>
-                            <a onclick="switchTab('departemen')" class="pillar-cta"
+                            <a onclick="switchTab('departemen')" class="pillar-cta" data-i18n="pillar_2_cta"
                                 style="cursor: pointer; text-decoration: none;">Lihat Program Divisi</a>
                         </div>
 
@@ -293,12 +290,12 @@
                             <div class="pillar-header">
                                 <span class="pillar-num">03</span>
                             </div>
-                            <h3 class="pillar-title">Diskusi & Kajian Kritis</h3>
-                            <p class="pillar-desc">
+                            <h3 class="pillar-title" data-i18n="pillar_3_title">Diskusi & Kajian Kritis</h3>
+                            <p class="pillar-desc" data-i18n="pillar_3_desc">
                                 Forum diskusi rutin, bedah literatur ilmiah, serta pengabdian nalar bagi peningkatan
                                 wawasan mahasiswa kesehatan.
                             </p>
-                            <a onclick="switchTab('profil')" class="pillar-cta"
+                            <a onclick="switchTab('profil')" class="pillar-cta" data-i18n="pillar_3_cta"
                                 style="cursor: pointer; text-decoration: none;">Tentang Organisasi</a>
                         </div>
                     </div>
@@ -312,15 +309,15 @@
                     <div
                         style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 3rem;">
                         <div>
-                            <span
+                            <span data-i18n="home_recent_label"
                                 style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem;">Publikasi
                                 Terkini</span>
-                            <h2
+                            <h2 data-i18n="home_recent_title"
                                 style="font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); line-height: 1.25;">
                                 Sorotan Artikel Ilmiah
                             </h2>
                         </div>
-                        <a onclick="switchTab('articles')" class="btn-home-outline"
+                        <a onclick="switchTab('articles')" class="btn-home-outline" data-i18n="home_recent_btn"
                             style="cursor: pointer; font-size: 0.9rem;">
                             Lihat Seluruh Artikel
                         </a>
@@ -335,20 +332,20 @@
             <div class="home-section"
                 style="padding: 5rem 1.5rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);">
                 <div style="max-width: 1000px; margin: 0 auto; text-align: left;">
-                    <span
+                    <span data-i18n="home_cta_label"
                         style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem;">Sinergi
                         & Kolaborasi</span>
-                    <h2
+                    <h2 data-i18n="home_cta_title"
                         style="font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); line-height: 1.25; margin-bottom: 1.25rem;">
                         Siap Berkolaborasi & Mengembangkan Inovasi?
                     </h2>
-                    <p
+                    <p data-i18n="home_cta_desc"
                         style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem; max-width: 800px;">
                         Bergabunglah bersama fungsionaris UKM IPTEK STIKES Semarang atau sampaikan gagasan
                         kolaborasi untuk kemajuan teknologi kesehatan.
                     </p>
                     <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
-                        <a onclick="switchTab('kontak')" class="btn-home-link" style="cursor: pointer;">
+                        <a onclick="switchTab('kontak')" class="btn-home-link" data-i18n="home_cta_btn" style="cursor: pointer;">
                             Hubungi Sekretariat
                         </a>
                     </div>
@@ -362,8 +359,8 @@
             <!-- Latar Belakang -->
             <div id="sub-latar-belakang" class="sub-tab-content active">
                 <div class="editorial-hero">
-                    <h2 class="editorial-title">Mendorong Inovasi & Kreativitas Teknologi Kesehatan</h2>
-                    <p class="editorial-lead">
+                    <h2 class="editorial-title" data-i18n="sec_lb_title">Mendorong Inovasi & Kreativitas Teknologi Kesehatan</h2>
+                    <p class="editorial-lead" data-i18n="sec_lb_lead">
                         UKM IPTEK STIKES Semarang dibentuk sebagai wadah aspirasi, kreativitas, dan inovasi mahasiswa
                         dalam mengembangkan potensi diri dan berkontribusi nyata pada kemajuan teknologi kesehatan di
                         Indonesia.
@@ -372,12 +369,12 @@
 
                 <div class="editorial-grid">
                     <div class="editorial-main">
-                        <h3 class="section-heading">Latar Belakang Pembentukan</h3>
+                        <h3 class="section-heading" data-i18n="sec_lb_heading">Latar Belakang Pembentukan</h3>
                         <div id="latarBelakangText" class="editorial-body"></div>
                     </div>
                     <div class="editorial-sidebar">
                         <div class="tech-spec-box">
-                            <h4 class="spec-header">Informasi Organisasi</h4>
+                            <h4 class="spec-header" data-i18n="sec_org_info">Informasi Organisasi</h4>
                             <div id="identitasOrg" class="spec-content"></div>
                         </div>
                     </div>
@@ -387,12 +384,12 @@
             <!-- Status Organisasi -->
             <div id="sub-visi-misi" class="sub-tab-content">
                 <div class="editorial-hero" style="margin-bottom: 3.5rem;">
-                    <h2 class="editorial-title">Status Organisasi</h2>
+                    <h2 class="editorial-title" data-i18n="sec_status_title">Status Organisasi</h2>
                     <p class="editorial-lead" id="visiText"></p>
                 </div>
 
                 <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h2 class="editorial-title">Tujuan</h2>
+                    <h2 class="editorial-title" data-i18n="sec_tujuan_title">Tujuan</h2>
                     <div class="editorial-tujuan-list" id="tujuanList"></div>
                 </div>
             </div>
@@ -400,8 +397,8 @@
             <!-- Arti Lambang -->
             <div id="sub-arti-lambang" class="sub-tab-content">
                 <div class="editorial-hero" style="margin-bottom: 2.5rem;">
-                    <h2 class="editorial-title">Arti Lambang</h2>
-                    <p class="editorial-lead" style="font-weight: 600; color: var(--text-primary);">UKM Ilmu Pengetahuan
+                    <h2 class="editorial-title" data-i18n="sec_lambang_title">Arti Lambang</h2>
+                    <p class="editorial-lead" style="font-weight: 600; color: var(--text-primary);" data-i18n="sec_lambang_sub">UKM Ilmu Pengetahuan
                         dan Teknologi STIKES Semarang</p>
                 </div>
 
@@ -413,9 +410,9 @@
 
                 <div class="editorial-hero"
                     style="margin-top: 4.5rem; margin-bottom: 2rem; padding-top: 3.5rem; border-top: 1px solid var(--border-color);">
-                    <h3 class="editorial-title" style="font-size: 1.8rem; margin-bottom: 1rem;">"BERSINERGI, CERDAS,
+                    <h3 class="editorial-title" style="font-size: 1.8rem; margin-bottom: 1rem;" data-i18n="sec_lambang_quote">"BERSINERGI, CERDAS,
                         BERKUALITAS"</h3>
-                    <p class="editorial-lead">
+                    <p class="editorial-lead" data-i18n="sec_lambang_quotedesc">
                         Menjadikan pribadi anggota UKM IPTEK STIKES Semarang yang bersinergi dalam bekerjasama dengan
                         menanamkan pola pikir cerdas yang dibuktikan dengan kualitas nyata dalam pengembangan teknologi
                         kesehatan.
@@ -435,12 +432,12 @@
                 </div>
 
                 <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h3 class="section-heading" style="margin-bottom: 1rem;">Filosofi & Deskripsi Kabinet</h3>
+                    <h3 class="section-heading" style="margin-bottom: 1rem;" data-i18n="sec_kabinet_filosofi">Filosofi & Deskripsi Kabinet</h3>
                     <p id="kabinetDesc" class="editorial-lead" style="font-size: 1.05rem; line-height: 1.8; color: var(--text-secondary);"></p>
                 </div>
 
                 <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h3 class="section-heading" style="margin-bottom: 1.5rem;">Arti Logo Kabinet Panacea</h3>
+                    <h3 class="section-heading" style="margin-bottom: 1.5rem;" data-i18n="sec_kabinet_artilogo">Arti Logo Kabinet Panacea</h3>
                     <div class="editorial-lambang-list" id="kabinetArtiList"></div>
                 </div>
             </div>
@@ -456,8 +453,8 @@
         <!-- 4. ARTIKEL TAB -->
         <section id="tab-articles" class="tab-section">
             <div class="section-header">
-                <h2 class="section-title" data-lang="art_sec_title">Publikasi & Artikel Ilmiah</h2>
-                <p class="section-subtitle" data-lang="art_sec_sub">
+                <h2 class="section-title" data-i18n="art_sec_title">Publikasi & Artikel Ilmiah</h2>
+                <p class="section-subtitle" data-i18n="art_sec_sub">
                     Kumpulan karya ilmiah, hasil riset elektromedika, opini teknologi, serta berita kegiatan terbaru
                     dari kader UKM IPTEK STIKES Semarang.
                 </p>
@@ -465,8 +462,9 @@
 
             <!-- Search Bar -->
             <div style="max-width: 500px; margin: 0 auto 2.5rem auto; position: relative;">
-                <input type="text" id="articleSearchInput" class="form-control" data-lang="art_search_placeholder"
+                <input type="text" id="articleSearchInput" class="form-control"
                     placeholder="Cari artikel berdasarkan judul atau kata kunci..."
+                    data-i18n-placeholder="art_search_placeholder"
                     style="padding-left: 2.75rem; border-radius: 50px;"
                     oninput="renderArticles(currentArticleCategory, this.value)">
                 <i class="fa-solid fa-magnifying-glass"
@@ -483,8 +481,8 @@
         <!-- 5. KONTAK TAB -->
         <section id="tab-kontak" class="tab-section">
             <div class="editorial-hero" style="margin-bottom: 3.5rem;">
-                <h2 class="editorial-title" data-lang="kontak_title">Sekretariat & Saluran Resmi</h2>
-                <p class="editorial-lead" data-lang="kontak_lead">
+                <h2 class="editorial-title" data-i18n="kontak_title">Sekretariat & Saluran Resmi</h2>
+                <p class="editorial-lead" data-i18n="kontak_lead">
                     Kunjungi kesekretariatan kami atau hubungi UKM IPTEK STIKES Semarang melalui saluran komunikasi
                     resmi di bawah ini pada jam kerja operasional kampus.
                 </p>
@@ -494,39 +492,39 @@
                 <a href="https://maps.app.goo.gl/JVFoKwwowv8uGeCCA" target="_blank" rel="noopener noreferrer"
                     class="contact-channel-card">
                     <div class="channel-header">
-                        <span class="channel-title" data-lang="kontak_addr_title">Alamat Kampus</span>
+                        <span class="channel-title" data-i18n="kontak_addr_title">Alamat Kampus</span>
                         <i class="fa-solid fa-up-right-from-square channel-link-icon"></i>
                     </div>
-                    <p class="channel-body" data-lang="kontak_addr_desc">Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang</p>
-                    <div class="channel-footer" data-lang="kontak_addr_btn"><i class="fa-solid fa-location-dot"></i> Lihat di Google Maps</div>
+                    <p class="channel-body" data-i18n="kontak_addr_desc">Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang</p>
+                    <div class="channel-footer" data-i18n="kontak_addr_btn"><i class="fa-solid fa-location-dot"></i> Lihat di Google Maps</div>
                 </a>
 
                 <a href="tel:02470765551" class="contact-channel-card">
                     <div class="channel-header">
-                        <span class="channel-title">Telepon / Telefax</span>
+                        <span class="channel-title" data-i18n="kontak_ph_title">Telepon / Telefax</span>
                         <i class="fa-solid fa-up-right-from-square channel-link-icon"></i>
                     </div>
                     <p class="channel-body">(024) 70765551</p>
-                    <div class="channel-footer"><i class="fa-solid fa-phone"></i> Hubungi Telepon</div>
+                    <div class="channel-footer" data-i18n="kontak_ph_btn"><i class="fa-solid fa-phone"></i> Hubungi Telepon</div>
                 </a>
 
                 <a href="mailto:iptekatemsemarang@gmail.com" class="contact-channel-card">
                     <div class="channel-header">
-                        <span class="channel-title">Email Resmi</span>
+                        <span class="channel-title" data-i18n="kontak_email_title">Email Resmi</span>
                         <i class="fa-solid fa-up-right-from-square channel-link-icon"></i>
                     </div>
                     <p class="channel-body">iptekatemsemarang@gmail.com</p>
-                    <div class="channel-footer"><i class="fa-solid fa-envelope"></i> Kirim Pesan Email</div>
+                    <div class="channel-footer" data-i18n="kontak_email_btn"><i class="fa-solid fa-envelope"></i> Kirim Pesan Email</div>
                 </a>
 
                 <a href="https://instagram.com/iptek_stikessemarang" target="_blank" rel="noopener noreferrer"
                     class="contact-channel-card">
                     <div class="channel-header">
-                        <span class="channel-title">Instagram</span>
+                        <span class="channel-title" data-i18n="kontak_ig_title">Instagram</span>
                         <i class="fa-solid fa-up-right-from-square channel-link-icon"></i>
                     </div>
                     <p class="channel-body">@iptek_stikessemarang</p>
-                    <div class="channel-footer"><i class="fa-brands fa-instagram"></i> Kunjungi Profil</div>
+                    <div class="channel-footer" data-i18n="kontak_ig_btn"><i class="fa-brands fa-instagram"></i> Kunjungi Profil</div>
                 </a>
             </div>
         </section>
@@ -541,7 +539,7 @@
                         <img src="img/logo.jpg" alt="Logo UKM IPTEK" loading="lazy" class="footer-logo-img">
                         <span>UKM IPTEK STIKES SEMARANG</span>
                     </div>
-                    <p
+                    <p data-i18n="footer_desc"
                         style="color: var(--text-secondary); max-width: 500px; line-height: 1.6; margin-bottom: 1.25rem;">
                         Unit Kegiatan Mahasiswa Ilmu Pengetahuan dan Teknologi. Berfokus pada inovasi, kompetensi
                         elektromedika,
@@ -570,7 +568,7 @@
                     <h4
                         style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 0.75rem;">
                         <a href="https://maps.app.goo.gl/JVFoKwwowv8uGeCCA" target="_blank" rel="noopener noreferrer"
-                            style="text-decoration: none; color: inherit;" title="Buka di Google Maps">
+                            style="text-decoration: none; color: inherit;" title="Buka di Google Maps" data-i18n="footer_location">
                             Lokasi Kami <i class="fa-solid fa-up-right-from-square"
                                 style="font-size: 0.8rem; opacity: 0.7;"></i>
                         </a>
@@ -586,14 +584,14 @@
                     <div style="margin-top: 0.5rem; text-align: right;">
                         <a href="https://maps.app.goo.gl/JVFoKwwowv8uGeCCA" target="_blank" rel="noopener noreferrer"
                             style="font-size: 0.8rem; font-weight: 600; color: inherit; text-decoration: underline; opacity: 0.85;"
-                            title="Buka STIKES Semarang di Google Maps">
+                            title="Buka STIKES Semarang di Google Maps" data-i18n="footer_open_maps">
                             <i class="fa-solid fa-map-location-dot"></i> Buka di Google Maps &rarr;
                         </a>
                     </div>
                 </div>
             </div>
 
-            <div class="footer-copyright">
+            <div class="footer-copyright" data-i18n="footer_copyright_note">
                 &copy; 2025 - 2026 UKM IPTEK STIKES Semarang. All Rights Reserved. <br>
                 <span style="font-size: 0.75rem; opacity: 0.8;">Disusun berdasarkan Anggaran Dasar dan Anggaran Rumah
                     Tangga (AD/ART) Periode 2025-2026.</span>

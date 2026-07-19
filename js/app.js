@@ -33,7 +33,7 @@ function resolveImageUrl(url) {
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
-    applyLanguage();
+    applyLanguage(getCurrentLang());
     renderProfilData();
     renderDepartemen();
     renderArticles('all');
@@ -67,98 +67,241 @@ function initTheme() {
     localStorage.removeItem('ukm_theme');
 }
 
-window.toggleTheme = function () { };
-
-/* --- 1.5 Language Controller --- */
-const LANG_DICTIONARY = {
-    id: {
-        nav_explore: "JELAJAHI WEB",
-        nav_home: "Beranda",
-        nav_about: "Tentang",
-        nav_dept: "Departemen",
-        nav_art: "Artikel",
-        nav_contact: "Kontak",
-        nav_others: "LAINNYA & PENGATURAN",
-        nav_lang_btn: "Bahasa: English (EN)",
-        nav_admin: "Panel Admin CMS",
-        
-        hero_unit: "UNIT KEGIATAN MAHASISWA",
-        hero_univ: "ILMU PENGETAHUAN DAN TEKNOLOGI",
-        hero_sub: "BERSINERGI, CERDAS, BERKUALITAS",
-        
-        home_about_label: "Tentang Kami",
-        home_about_title: "Pusat Inovasi & Penalaran Mahasiswa Kesehatan",
-        home_about_desc: "UKM Ilmu Pengetahuan dan Teknologi (IPTEK) STIKES Semarang didirikan sebagai wadah penggerak potensi, nalar kritis, serta kreativitas mahasiswa dalam menghadapi transformasi teknologi medis modern di Indonesia.",
-        home_about_btn: "Pelajari Visi & Tujuan",
-        
-        art_sec_title: "Publikasi & Artikel Ilmiah",
-        art_sec_sub: "Kumpulan karya ilmiah, hasil riset elektromedika, opini teknologi, serta berita kegiatan terbaru dari kader UKM IPTEK STIKES Semarang.",
-        art_search_placeholder: "Cari artikel berdasarkan judul atau kata kunci...",
-        
-        kontak_title: "Sekretariat & Saluran Resmi",
-        kontak_lead: "Kunjungi kesekretariatan kami atau hubungi UKM IPTEK STIKES Semarang melalui saluran komunikasi resmi di bawah ini pada jam kerja operasional kampus.",
-        kontak_addr_title: "Alamat Kampus",
-        kontak_addr_desc: "Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Kota Semarang",
-        kontak_addr_btn: "Lihat di Google Maps"
-    },
-    en: {
+/* --- Language / i18n Controller --- */
+const I18N_DICT = {
+    EN: {
+        // Navbar
         nav_explore: "EXPLORE WEB",
         nav_home: "Home",
         nav_about: "About",
-        nav_dept: "Departments",
-        nav_art: "Articles",
+        nav_sub_lb: "Background",
+        nav_sub_status: "Status & Objectives",
+        nav_sub_lambang: "Symbol Meaning",
+        nav_sub_kabinet: "Cabinet",
+        nav_dep: "Departments",
+        nav_sub_inti: "Core Board",
+        nav_sub_pembina: "Advisors & Patrons",
+        nav_sub_operasional: "Operations",
+        nav_sub_kominfo: "Communication & Info",
+        nav_sub_perlengkapan: "Equipment & Logistics",
+        nav_sub_humas: "Public Relations",
+        nav_sub_anggota: "Members",
+        nav_articles: "Articles",
         nav_contact: "Contact",
-        nav_others: "OTHERS & SETTINGS",
-        nav_lang_btn: "Language: Indonesia (ID)",
+        nav_more: "More & Settings",
         nav_admin: "CMS Admin Panel",
-        
+        nav_admin_menu: "CMS Admin Menu",
+        nav_public_web: "View Public Website",
+        nav_logout: "Logout",
+
+        // Section Headings (Profil & Kabinet)
+        sec_lb_title: "Driving Innovation & Health Technology Creativity",
+        sec_lb_lead: "UKM IPTEK STIKES Semarang was established as a forum for student aspiration, creativity, and innovation in developing their potential and making real contributions to the advancement of health technology in Indonesia.",
+        sec_lb_heading: "Formation Background",
+        sec_org_info: "Organization Information",
+        sec_status_title: "Organization Status",
+        sec_tujuan_title: "Objectives",
+        sec_lambang_title: "Symbol Meaning",
+        sec_lambang_sub: "Science and Technology Student Activity Unit of STIKES Semarang",
+        sec_lambang_quote: "\"SYNERGISTIC, SMART, QUALIFIED\"",
+        sec_lambang_quotedesc: "Shaping members of UKM IPTEK STIKES Semarang who synergize in cooperation by instilling a smart mindset proven by tangible quality in health technology development.",
+        sec_kabinet_filosofi: "Cabinet Philosophy & Description",
+        sec_kabinet_artilogo: "Panacea Cabinet Logo Meaning",
+
+        // Hero Section
+        hero_top: "STUDENT ACTIVITY UNIT",
+        hero_title: "SCIENCE AND TECHNOLOGY",
+        hero_subtitle: "Panacea Cabinet — Forum for Innovation & Medical Competency Development of STIKES Semarang.",
+        hero_cta1: "Explore Further",
+        hero_cta2: "Contact Us",
+
+        // Section 2 (tentang)
+        about_header_sub: "ORGANIZATION PROFILE",
+        about_header_title: "Getting to Know UKM IPTEK Closer",
+        about_header_desc: "The Science and Technology Student Activity Unit of STIKES Semarang is an official organization focusing on research development, health technology, medical innovation, and student scientific reasoning.",
+        about_mission_title: "Organization Mission",
+        about_adart_btn: "Download Constitution (AD/ART)",
+        about_struct_sub: "STRUCTURE & CABINET",
+        about_struct_title: "About Panacea Cabinet",
+        about_board_sub: "Management Structure",
+        about_board_title: "List of Core Board & Division Coordinators of UKM IPTEK",
+
+        // Section 3 (departemen)
+        dep_header_sub: "WORK DIVISIONS & DEPARTMENTS",
+        dep_header_title: "In-Depth Look at UKM IPTEK Divisions",
+        dep_header_desc: "Select a division below to view its board structure and program focuses.",
+
+        // Section 4 (artikel)
+        art_header_sub: "PUBLICATIONS & NEWS",
+        art_header_title: "Scientific Articles & Latest Activities",
+        art_header_desc: "Discover scientific insights, medical technology opinions, research reports, and latest event coverage from UKM IPTEK members.",
+        art_filter_all: "All",
+        art_filter_ilmiah: "Scientific Articles",
+        art_filter_berita: "Event News",
+        art_filter_opini: "Opinion & Research",
+        art_filter_tutorial: "Medical Tutorials",
+        art_search_placeholder: "Search article title or scientific topic...",
+
+        // Section 5 (kontak)
+        contact_header_sub: "CONTACT US",
+        contact_header_title: "Let's Collaborate & Innovate Together",
+        contact_form_title: "Send a Message / Question",
+        contact_lbl_name: "Full Name",
+        contact_ph_name: "Enter your name...",
+        contact_lbl_email: "Email Address",
+        contact_lbl_subject: "Subject",
+        contact_ph_subject: "E.g.: Research Collaboration / Inquiry",
+        contact_lbl_message: "Message Content",
+        contact_ph_message: "Write your message or question here...",
+        contact_btn_send: "Send Message Now",
+        contact_info_title: "Contact Information & Secretariat",
+        contact_lbl_sec: "UKM IPTEK Secretariat",
+        contact_lbl_soc: "Social Media & Website",
+
+        // Footer
+        footer_brand_sub: "Forum for STIKES Semarang students in research, electromedical engineering, medical innovation, and health technology.",
+        footer_quick_links: "Quick Links",
+        footer_div_dep: "Divisions / Departments",
+        footer_copyright: "© 2025 - 2026 UKM IPTEK STIKES Semarang. All Rights Reserved.",
+        footer_admin_copyright: "© 2025 - 2026 UKM IPTEK STIKES Semarang Administrator Portal. All Rights Reserved.",
+
+        // Dynamic strings & legacy/alternate data-lang keys
         hero_unit: "STUDENT ACTIVITY UNIT",
-        hero_univ: "SCIENCE AND TECHNOLOGY (IPTEK)",
-        hero_sub: "SYNERGIZING, SMART, HIGH QUALITY",
-        
+        hero_univ: "SCIENCE AND TECHNOLOGY",
+        hero_sub: "SYNERGISTIC, SMART, QUALIFIED",
         home_about_label: "About Us",
-        home_about_title: "Center for Healthcare Student Innovation & Reasoning",
-        home_about_desc: "The Student Activity Unit for Science and Technology (IPTEK) at STIKES Semarang was founded as a driving force for student potential, critical reasoning, and creativity in facing modern medical technology transformations in Indonesia.",
-        home_about_btn: "Explore Vision & Objectives",
-        
+        home_about_title: "Center for Innovation & Health Student Reasoning",
+        home_about_desc: "The Science and Technology Student Activity Unit (UKM IPTEK) STIKES Semarang was founded as a driving force for student potential, critical reasoning, and creativity in facing modern medical technology transformations in Indonesia.",
+        home_about_btn: "Learn Vision & Objectives",
+
+        home_focus_label: "Focus & Output",
+        home_focus_title: "Pillars of Creation & Reasoning Development",
+        pillar_1_title: "Research & Scientific Articles",
+        pillar_1_desc: "A publication platform for medical studies, scientific bulletins, and critical analysis of current health issues in society.",
+        pillar_1_cta: "Read Scientific Papers",
+        pillar_2_title: "Medical Technology Innovation",
+        pillar_2_desc: "Development of practical medical device concepts and utilization of information technology for modern healthcare services.",
+        pillar_2_cta: "View Division Programs",
+        pillar_3_title: "Critical Discussions & Studies",
+        pillar_3_desc: "Regular discussion forums, scientific literature reviews, and intellectual dedication to broaden health students' horizons.",
+        pillar_3_cta: "About Organization",
+
+        home_recent_label: "Latest Publications",
+        home_recent_title: "Scientific Articles Spotlight",
+        home_recent_btn: "View All Articles",
+
+        home_cta_label: "Synergy & Collaboration",
+        home_cta_title: "Ready to Collaborate & Develop Innovation?",
+        home_cta_desc: "Join the functionaries of UKM IPTEK STIKES Semarang or present collaborative ideas for the advancement of health technology.",
+        home_cta_btn: "Contact Secretariat",
+
         art_sec_title: "Publications & Scientific Articles",
-        art_sec_sub: "A collection of scientific papers, electromedical research results, technology opinions, and the latest activity reports from UKM IPTEK STIKES Semarang members.",
-        art_search_placeholder: "Search articles by title or keyword...",
-        
+        art_sec_sub: "A collection of scientific papers, electromedical research results, technology opinions, and latest activity news from UKM IPTEK STIKES Semarang cadres.",
         kontak_title: "Secretariat & Official Channels",
-        kontak_lead: "Visit our secretariat or contact UKM IPTEK STIKES Semarang via official communication channels below during campus operational working hours.",
+        kontak_lead: "Visit our secretariat or contact UKM IPTEK STIKES Semarang through the official communication channels below during campus operational hours.",
         kontak_addr_title: "Campus Address",
         kontak_addr_desc: "Jl. Kolonel Warsito Sugiarto KM 2.5 Sadeng, Gunung Pati, Semarang City",
-        kontak_addr_btn: "View on Google Maps"
+        kontak_addr_btn: '<i class="fa-solid fa-location-dot"></i> View on Google Maps',
+        kontak_ph_title: "Phone / Telefax",
+        kontak_ph_btn: '<i class="fa-solid fa-phone"></i> Call Phone',
+        kontak_email_title: "Official Email",
+        kontak_email_btn: '<i class="fa-solid fa-envelope"></i> Send Email Message',
+        kontak_ig_title: "Instagram",
+        kontak_ig_btn: '<i class="fa-brands fa-instagram"></i> Visit Profile',
+
+        footer_desc: "Science and Technology Student Activity Unit. Focusing on innovation, electromedical competency, and student scientific creativity.",
+        footer_location: 'Our Location <i class="fa-solid fa-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i>',
+        footer_open_maps: '<i class="fa-solid fa-map-location-dot"></i> Open in Google Maps &rarr;',
+        footer_copyright_note: '&copy; 2025 - 2026 UKM IPTEK STIKES Semarang. All Rights Reserved. <br> <span style="font-size: 0.75rem; opacity: 0.8;">Compiled based on the Constitution and Bylaws (AD/ART) for the 2025-2026 Period.</span>',
+
+        dyn_pembukaan: "That in truth, the development of science and technology is an integral part of educating the nation as mandated in the Preamble of the 1945 Constitution. To achieve these ideals, students as the nation's future generation have the responsibility to participate in the development and application of science and technology, particularly in the health sector.\n\nTherefore, to achieve these objectives, a platform is needed that can facilitate and develop student interests and talents in the field of medical science and technology in an organized, systematic, and sustainable manner. The Science and Technology Student Activity Unit (UKM IPTEK) STIKES Semarang was formed as a forum for student aspiration, creativity, and innovation in developing their potential and contributing to the advancement of health technology in Indonesia.\n\nHereby, we the students of STIKES Semarang declare our commitment to unite in a student organization named the Science and Technology Student Activity Unit (UKM IPTEK) STIKES Semarang, adhering firmly to the principles of: Scientific truth and knowledge, Creativity and innovation, Benefit to society, Professionalism and ethics, Collaboration and teamwork, and Sustainability and development.",
+        dyn_name_label: "Organization Name",
+        dyn_fullname_label: "Full Name",
+        dyn_founded_label: "Founded",
+        dyn_status_label: "Status",
+        dyn_campus_label: "Campus",
+        dyn_visi: "UKM IPTEK STIKES Semarang is a student interest and talent organization in Science and Technology that is familial and professional, aimed at nurturing and developing members' talents, abilities, and welfare.",
+        dyn_tujuan: [
+            "Providing support and a platform for STIKES Semarang students to develop innovative projects and research across various fields of Science and Technology.",
+            "Preparing students to represent the institution in regional and national competitions.",
+            "Becoming a collaborative and progressive student organization that shapes students who excel both academically and non-academically."
+        ],
+        dyn_lambang: [
+            "The atom symbol represents science and technology that will continuously evolve over time.",
+            "The Rod of Asclepius represents medical equipment, focusing on enhancing the competency of electromedical engineering students.",
+            "The red color represents enthusiasm and courage in acting and making decisions.",
+            "The black color represents strength and cohesion in advancing UKM IPTEK."
+        ],
+        dyn_kabinet_desc: "Panacea (from Greek: Panakeia) means universal remedy or comprehensive solution for all challenges and problems. As a student organization in Science and Technology at STIKES Semarang, Panacea Cabinet is committed to being a solution-oriented, innovative, and harmonious forum capable of addressing the dynamics and competency needs of medical and electromedical engineering students.",
+        dyn_kabinet_arti: [
+            { title: "Typography & Text \"PANACEA CABINET\"", description: "Clean, sturdy, and authoritative sans-serif typography beneath the silhouette represents a cabinet leadership with scientific grounding, structure, and dignity. This typography reflects the board's commitment to being professional and solution-oriented across organizational dynamics and health technology development." },
+            { title: "Monochrome & Slate Color Palette", description: "The use of monochrome line-art and elegant slate gray shades symbolizes professionalism, sharp scientific rationality, fair neutrality, and moral integrity in medical ethics. This palette underscores maturity in thought and action within STIKES Semarang." },
+            { title: "Silhouette of Goddess Panacea (The Healer)", description: "Represents Goddess Panacea from ancient Greek mythology as the universal remedy for challenges and distress. The graceful, tranquil lines reflect sincere empathy, intellectual elegance, and the commitment of health students to deliver real solutions and well-being." },
+            { title: "Chalice & Herbal Plants (Right Hand)", description: "The chalice filled with herbal leaves held in the right hand of Goddess Panacea symbolizes pharmacological science, natural medical therapy, and nursing care. It embodies scientific research, sustainable innovation, and dedication to holistic, humanistic healing." },
+            { title: "Rod & Snake of Asclepius (Left Hand)", description: "The immortal staff entwined by a serpent (Rod of Asclepius) is the universal symbol of medicine and healthcare. Held in the left hand, it signifies steadfast adherence to medical scientific standards, bio-technical/electromedical transformation, and ethical vigilance in safeguarding human lives." }
+        ],
+        dyn_dep_names: {
+            "pembina": "Advisors & Patrons",
+            "inti": "Core Executive Board",
+            "operasional": "Operations Division",
+            "kominfo": "Communication & Information Division",
+            "perlengkapan": "Equipment & Logistics Division",
+            "humas": "Public Relations Division",
+            "anggota": "Members"
+        },
+        dyn_ketua_wakil: "Chairman & Vice Chairman",
+        dyn_sekretaris: "Secretary",
+        dyn_bendahara: "Treasurer",
+        dyn_read_more: "Read More &rarr;",
+        dyn_read: "Read &rarr;",
+        dyn_no_articles: "No articles match your search."
     }
 };
 
-let currentLang = localStorage.getItem('ukm_lang') || 'id';
+window.getCurrentLang = function () {
+    return localStorage.getItem('ukm_lang') || 'ID';
+};
 
-function applyLanguage() {
-    const dict = LANG_DICTIONARY[currentLang] || LANG_DICTIONARY.id;
-    
-    document.querySelectorAll('[data-lang]').forEach(el => {
-        const key = el.getAttribute('data-lang');
-        if (dict[key]) {
-            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                el.placeholder = dict[key];
-            } else {
-                el.innerText = dict[key];
+window.toggleLanguage = function () {
+    const nextLang = window.getCurrentLang() === 'ID' ? 'EN' : 'ID';
+    localStorage.setItem('ukm_lang', nextLang);
+    window.applyLanguage(nextLang);
+};
+
+window.applyLanguage = function (lang) {
+    document.querySelectorAll('[data-i18n], [data-lang]').forEach(el => {
+        const key = el.getAttribute('data-i18n') || el.getAttribute('data-lang');
+        if (lang === 'EN' && I18N_DICT.EN[key]) {
+            if (!el.hasAttribute('data-i18n-ori')) {
+                el.setAttribute('data-i18n-ori', el.innerHTML);
             }
+            el.innerHTML = I18N_DICT.EN[key];
+        } else if (lang === 'ID' && el.hasAttribute('data-i18n-ori')) {
+            el.innerHTML = el.getAttribute('data-i18n-ori');
         }
     });
 
-    const switchText = document.getElementById('langSwitchText');
-    if (switchText && dict.nav_lang_btn) {
-        switchText.innerText = dict.nav_lang_btn;
-    }
-}
+    document.querySelectorAll('[data-i18n-placeholder], [data-lang-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder') || el.getAttribute('data-lang-placeholder');
+        if (lang === 'EN' && I18N_DICT.EN[key]) {
+            if (!el.hasAttribute('data-i18n-ph-ori')) {
+                el.setAttribute('data-i18n-ph-ori', el.placeholder);
+            }
+            el.placeholder = I18N_DICT.EN[key];
+        } else if (lang === 'ID' && el.hasAttribute('data-i18n-ph-ori')) {
+            el.placeholder = el.getAttribute('data-i18n-ph-ori');
+        }
+    });
 
-window.toggleLanguage = function () {
-    currentLang = currentLang === 'id' ? 'en' : 'id';
-    localStorage.setItem('ukm_lang', currentLang);
-    applyLanguage();
+    const webBtnText = document.getElementById('langBtnTextWeb');
+    if (webBtnText) webBtnText.textContent = lang === 'ID' ? 'Bahasa Indonesia' : 'English';
+    const adminBtnText = document.getElementById('langBtnTextAdmin');
+    if (adminBtnText) adminBtnText.textContent = lang === 'ID' ? 'Bahasa Indonesia' : 'English';
+
+    if (typeof renderProfilData === 'function') renderProfilData();
+    if (typeof renderDepartemen === 'function') renderDepartemen();
+    if (typeof renderArticles === 'function') renderArticles(typeof currentArticleCategory !== 'undefined' ? currentArticleCategory : 'all');
+    if (typeof renderHomeLatestArticles === 'function') renderHomeLatestArticles();
 };
 
 /* --- 2. Navigation & SPA Tab Switching --- */
@@ -308,28 +451,32 @@ function switchDepSubTab(depId, skipScroll = false) {
 
 /* --- 3. Render Profil Data (all sub-tabs) --- */
 function renderProfilData() {
+    const isEn = getCurrentLang() === 'EN';
+
     const lbText = document.getElementById('latarBelakangText');
     if (lbText) {
-        lbText.innerHTML = UKM_DATA.organization.pembukaan.replace(/\n/g, '<br>');
+        const pembukaanText = isEn ? I18N_DICT.EN.dyn_pembukaan : UKM_DATA.organization.pembukaan;
+        lbText.innerHTML = pembukaanText.replace(/\n/g, '<br>');
     }
 
     const identitas = document.getElementById('identitasOrg');
     if (identitas) {
         identitas.innerHTML = `
-            <div class="spec-row"><span class="spec-label">Nama Organisasi</span><span class="spec-value">${UKM_DATA.organization.name}</span></div>
-            <div class="spec-row"><span class="spec-label">Nama Lengkap</span><span class="spec-value">${UKM_DATA.organization.fullName}</span></div>
-            <div class="spec-row"><span class="spec-label">Didirikan</span><span class="spec-value">${UKM_DATA.organization.founded}</span></div>
-            <div class="spec-row"><span class="spec-label">Status</span><span class="spec-value">${UKM_DATA.organization.status}</span></div>
-            <div class="spec-row"><span class="spec-label">Kampus</span><span class="spec-value">${UKM_DATA.organization.campus}</span></div>
+            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_name_label : 'Nama Organisasi'}</span><span class="spec-value">${UKM_DATA.organization.name}</span></div>
+            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_fullname_label : 'Nama Lengkap'}</span><span class="spec-value">${UKM_DATA.organization.fullName}</span></div>
+            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_founded_label : 'Didirikan'}</span><span class="spec-value">${UKM_DATA.organization.founded}</span></div>
+            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_status_label : 'Status'}</span><span class="spec-value">${isEn ? I18N_DICT.EN.dyn_visi : UKM_DATA.organization.status}</span></div>
+            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_campus_label : 'Kampus'}</span><span class="spec-value">${UKM_DATA.organization.campus}</span></div>
         `;
     }
 
     const visiText = document.getElementById('visiText');
-    if (visiText) visiText.textContent = UKM_DATA.visiMisi.visi;
+    if (visiText) visiText.textContent = isEn ? I18N_DICT.EN.dyn_visi : UKM_DATA.visiMisi.visi;
 
     const tujuanList = document.getElementById('tujuanList');
     if (tujuanList) {
-        tujuanList.innerHTML = UKM_DATA.visiMisi.tujuan.map((item, idx) => `
+        const tujuanArr = isEn ? I18N_DICT.EN.dyn_tujuan : UKM_DATA.visiMisi.tujuan;
+        tujuanList.innerHTML = tujuanArr.map((item, idx) => `
             <div class="tujuan-editorial-item">
                 <span class="tujuan-num">0${idx + 1}.</span> <span>${item}</span>
             </div>
@@ -338,7 +485,8 @@ function renderProfilData() {
 
     const lambangList = document.getElementById('lambangList');
     if (lambangList) {
-        lambangList.innerHTML = UKM_DATA.lambang.map((item, idx) => {
+        const lambangArr = isEn ? I18N_DICT.EN.dyn_lambang : UKM_DATA.lambang;
+        lambangList.innerHTML = lambangArr.map((item, idx) => {
             const text = typeof item === 'string' ? item : `${item.title}: ${item.description}`;
             return `
                 <div class="lambang-editorial-item">
@@ -355,7 +503,7 @@ function renderProfilData() {
         if (kabinetTitle) kabinetTitle.textContent = UKM_DATA.kabinet.name;
 
         const kabinetPeriode = document.getElementById('kabinetPeriode');
-        if (kabinetPeriode) kabinetPeriode.textContent = UKM_DATA.kabinet.periode;
+        if (kabinetPeriode) kabinetPeriode.textContent = isEn ? 'Period 2025-2026' : UKM_DATA.kabinet.periode;
 
         const kabinetLogoImg = document.getElementById('kabinetLogoImg');
         if (kabinetLogoImg) {
@@ -363,11 +511,12 @@ function renderProfilData() {
         }
 
         const kabinetDesc = document.getElementById('kabinetDesc');
-        if (kabinetDesc) kabinetDesc.textContent = UKM_DATA.kabinet.description;
+        if (kabinetDesc) kabinetDesc.textContent = isEn ? I18N_DICT.EN.dyn_kabinet_desc : UKM_DATA.kabinet.description;
 
         const kabinetArtiList = document.getElementById('kabinetArtiList');
         if (kabinetArtiList && UKM_DATA.kabinet.artiLogo) {
-            kabinetArtiList.innerHTML = UKM_DATA.kabinet.artiLogo.map((item, idx) => {
+            const artiArr = isEn ? I18N_DICT.EN.dyn_kabinet_arti : UKM_DATA.kabinet.artiLogo;
+            kabinetArtiList.innerHTML = artiArr.map((item, idx) => {
                 const text = typeof item === 'string' ? item : `${item.title}: ${item.description}`;
                 return `
                     <div class="lambang-editorial-item">
@@ -411,10 +560,12 @@ function renderDepartemen() {
     const container = document.getElementById('departemenSubTabsContainer');
     if (!container || !UKM_DATA.departemen) return;
 
+    const isEn = getCurrentLang() === 'EN';
     const fotoDep = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.departemen) ? UKM_DATA.fotoWebsite.departemen : {};
     const fallbackImg = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.defaultImage) ? UKM_DATA.fotoWebsite.defaultImage : 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80';
 
     container.innerHTML = UKM_DATA.departemen.map((dep, idx) => {
+        const depName = isEn && I18N_DICT.EN.dyn_dep_names[dep.id] ? I18N_DICT.EN.dyn_dep_names[dep.id] : dep.name;
         let cardsHtml = '';
         if (dep.id === 'inti') {
             cardsHtml = `
@@ -422,21 +573,21 @@ function renderDepartemen() {
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
                         <img src="${resolveImageUrl(fotoDep.ketuaWakil || fallbackImg)}" alt="Ketua dan Wakil Ketua" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Ketua & Wakil Ketua</h3>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_ketua_wakil : 'Ketua & Wakil Ketua'}</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
                         <img src="${resolveImageUrl(fotoDep.sekretaris || fallbackImg)}" alt="Sekretaris" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Sekretaris</h3>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_sekretaris : 'Sekretaris'}</h3>
                 </div>
 
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
                         <img src="${resolveImageUrl(fotoDep.bendahara || fallbackImg)}" alt="Bendahara" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">Bendahara</h3>
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_bendahara : 'Bendahara'}</h3>
                 </div>
             `;
         } else {
@@ -444,7 +595,7 @@ function renderDepartemen() {
             cardsHtml = `
                 <div>
                     <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(divisiImg)}" alt="${dep.name}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                        <img src="${resolveImageUrl(divisiImg)}" alt="${depName}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
                     </div>
                 </div>
             `;
@@ -453,7 +604,7 @@ function renderDepartemen() {
         return `
             <div id="dep-sub-${dep.id}" class="sub-tab-content ${idx === 0 ? 'active' : ''}">
                 <div class="editorial-hero" style="margin-bottom: ${dep.id === 'inti' ? '2.5rem' : '3.5rem'};">
-                    <h2 class="editorial-title">${dep.name}</h2>
+                    <h2 class="editorial-title">${depName}</h2>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 3.5rem; max-width: 900px; margin: 0 auto 4rem auto;">
@@ -469,6 +620,7 @@ function renderHomeLatestArticles() {
     const container = document.getElementById('homeLatestArticlesGrid');
     if (!container || !UKM_DATA.articles) return;
 
+    const isEn = getCurrentLang() === 'EN';
     const latestArticles = UKM_DATA.articles.slice(0, 3);
 
     container.innerHTML = latestArticles.map(art => `
@@ -486,7 +638,7 @@ function renderHomeLatestArticles() {
                 <p class="article-excerpt">${art.summary}</p>
                 <div class="article-footer" style="margin-top: auto;">
                     <span class="article-author"><i class="fa-regular fa-user"></i> ${art.author}</span>
-                    <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-primary);">Baca &rarr;</span>
+                    <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-primary);">${isEn ? I18N_DICT.EN.dyn_read : 'Baca &rarr;'}</span>
                 </div>
             </div>
         </div>
@@ -500,6 +652,7 @@ function renderArticles(category = 'all', searchKeyword = '') {
     const articlesGrid = document.getElementById('articlesGrid');
     if (!articlesGrid || !UKM_DATA.articles) return;
 
+    const isEn = getCurrentLang() === 'EN';
     currentArticleCategory = category;
 
     // Filter by category
@@ -523,7 +676,7 @@ function renderArticles(category = 'all', searchKeyword = '') {
         articlesGrid.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
                 <i class="fa-solid fa-newspaper" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                <p>Tidak ada artikel yang cocok dengan pencarian Anda.</p>
+                <p>${isEn ? I18N_DICT.EN.dyn_no_articles : 'Tidak ada artikel yang cocok dengan pencarian Anda.'}</p>
             </div>
         `;
         return;
@@ -544,7 +697,7 @@ function renderArticles(category = 'all', searchKeyword = '') {
                 <p class="article-excerpt">${art.summary}</p>
                 <div class="article-footer">
                     <span class="article-author"><i class="fa-regular fa-user"></i> ${art.author}</span>
-                    <button class="btn-read-more" data-article-id="${art.id}">Baca Selengkapnya &rarr;</button>
+                    <button class="btn-read-more" data-article-id="${art.id}">${isEn ? I18N_DICT.EN.dyn_read_more : 'Baca Selengkapnya &rarr;'}</button>
                 </div>
             </div>
         </div>
