@@ -78,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Handle Save Data (AJAX POST) dengan verifikasi sesi dan CSRF Token
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save') {
+    @ini_set('display_errors', 0);
     header('Content-Type: application/json');
     if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
         echo json_encode(["status" => "error", "message" => "Sesi habis, silakan login ulang."]);
@@ -97,17 +98,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         exit;
     }
     $file_path = __DIR__ . '/js/data.js';
-    $result = file_put_contents($file_path, $js_content);
+    $result = @file_put_contents($file_path, $js_content);
     if ($result !== false) {
         echo json_encode(["status" => "success", "message" => "Website langsung diperbarui!"]);
     } else {
-        echo json_encode(["status" => "error", "message" => "Gagal menyimpan file. Pastikan folder 'js' memiliki izin tulis."]);
+        echo json_encode(["status" => "error", "message" => "Gagal menyimpan file. Pastikan folder 'js' memiliki izin tulis (CHMOD 755/777)."]);
     }
     exit;
 }
 
 // Handle Upload Photo (AJAX POST / Drag & Drop)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'upload_photo') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['action']) && $_POST['action'] === 'upload_photo' || isset($_GET['ajax_upload']))) {
+    @ini_set('display_errors', 0);
     header('Content-Type: application/json');
     if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
         echo json_encode(["status" => "error", "message" => "Sesi habis, silakan login ulang."]);
@@ -121,19 +123,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 
     if (!isset($_FILES['photo']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
-        echo json_encode(["status" => "error", "message" => "Gagal mengunggah foto. Pastikan ukuran file sesuai dan tidak melebihi batas upload server."]);
+        $err_code = $_FILES['photo']['error'] ?? 'No file';
+        if ($err_code == UPLOAD_ERR_INI_SIZE || $err_code == UPLOAD_ERR_FORM_SIZE || (empty($_FILES) && empty($_POST) && $_SERVER['CONTENT_LENGTH'] > 0)) {
+            $err_msg = "Ukuran file foto terlalu besar! Melebihi batas upload maksimal server (upload_max_filesize / post_max_size). Harap gunakan foto di bawah 2 MB.";
+        } else {
+            $err_msg = "Gagal mengunggah foto (Error code: " . $err_code . "). Pastikan file gambar valid.";
+        }
+        echo json_encode(["status" => "error", "message" => $err_msg]);
         exit;
     }
 
     $file = $_FILES['photo'];
     $allowed_types = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg'];
     
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
+    $mime = '';
+    if (function_exists('finfo_open')) {
+        $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo) {
+            $mime = @finfo_file($finfo, $file['tmp_name']);
+            @finfo_close($finfo);
+        }
+    }
+    if (empty($mime) && function_exists('mime_content_type')) {
+        $mime = @mime_content_type($file['tmp_name']);
+    }
+    if (empty($mime) && function_exists('getimagesize')) {
+        $img_info = @getimagesize($file['tmp_name']);
+        if ($img_info && isset($img_info['mime'])) {
+            $mime = $img_info['mime'];
+        }
+    }
+    if (empty($mime)) {
+        $mime = $file['type'] ?? '';
+    }
 
     if (!in_array($mime, $allowed_types)) {
-        echo json_encode(["status" => "error", "message" => "Format foto tidak valid! Harap gunakan file JPG, PNG, WEBP, atau GIF."]);
+        echo json_encode(["status" => "error", "message" => "Format foto tidak valid ($mime)! Harap gunakan file JPG, PNG, WEBP, atau GIF."]);
         exit;
     }
 
@@ -151,14 +176,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     $target_dir = __DIR__ . '/img/';
     if (!is_dir($target_dir)) {
-        mkdir($target_dir, 0777, true);
+        @mkdir($target_dir, 0777, true);
     }
 
     $target_path = $target_dir . $filename;
-    if (move_uploaded_file($file['tmp_name'], $target_path)) {
+    if (@move_uploaded_file($file['tmp_name'], $target_path)) {
         echo json_encode(["status" => "success", "url" => "img/" . $filename]);
     } else {
-        echo json_encode(["status" => "error", "message" => "Gagal menyimpan file ke folder img/. Periksa izin tulis folder img/."]);
+        echo json_encode(["status" => "error", "message" => "Gagal menyimpan file ke folder img/. Periksa izin tulis (CHMOD 755/777) pada folder img/ di server."]);
     }
     exit;
 }
@@ -1264,8 +1289,23 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                                 formData.append('csrf_token', window.CSRF_TOKEN || '');
                                 formData.append('photo', file);
 
-                                const response = await fetch('admin.php', { method: 'POST', body: formData });
-                                const result = await response.json();
+                                const response = await fetch('admin.php?ajax_upload=1', { method: 'POST', body: formData });
+                                const text = await response.text();
+                                let result;
+                                try {
+                                    result = JSON.parse(text);
+                                } catch (e) {
+                                    console.error('Server returned non-JSON response:', text, response.status);
+                                    if (text.includes('Fatal error') || text.includes('Warning') || text.includes('Notice')) {
+                                        triggerToast('Server PHP mengalami error. Cek konsol browser atau log PHP server Anda.', 'error');
+                                    } else if (!response.ok) {
+                                        triggerToast(`Gagal mengunggah (HTTP ${response.status}): Server tidak mengizinkan upload atau PHP tidak aktif.`, 'error');
+                                    } else {
+                                        triggerToast('Respon dari server tidak valid. Pastikan ukuran foto tidak melebihi batas server.', 'error');
+                                    }
+                                    return;
+                                }
+
                                 if (result.status === 'success') {
                                     targetObj[propKey] = result.url;
                                     triggerToast('Foto berhasil diunggah! Klik Simpan Perubahan untuk menayangkan.', 'success');
@@ -1274,7 +1314,7 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                                 }
                             } catch (err) {
                                 console.error(err);
-                                triggerToast('Terjadi kesalahan jaringan saat mengunggah foto.', 'error');
+                                triggerToast('Terjadi kesalahan jaringan (Koneksi terputus atau masalah server).', 'error');
                             } finally {
                                 isUploading.value = false;
                             }
@@ -1353,7 +1393,15 @@ const UKM_DATA = ${dataString};
                                     body: formData.toString()
                                 });
 
-                                const result = await response.json();
+                                const text = await response.text();
+                                let result;
+                                try {
+                                    result = JSON.parse(text);
+                                } catch (e) {
+                                    console.error('Save returned non-JSON:', text, response.status);
+                                    triggerToast('Gagal menyimpan ke server: Respon bukan JSON valid atau PHP mengalami error.', 'error');
+                                    return;
+                                }
 
                                 if (result.status === 'success') {
                                     triggerToast(result.message, 'success');
@@ -1361,7 +1409,7 @@ const UKM_DATA = ${dataString};
                                     triggerToast(result.message, 'error');
                                 }
                             } catch (error) {
-                                triggerToast('Terjadi kesalahan jaringan saat menghubungi server. Pastikan koneksi aktif.', 'error');
+                                triggerToast('Terjadi kesalahan jaringan saat menyimpan perubahan.', 'error');
                                 console.error(error);
                             } finally {
                                 isSaving.value = false;
