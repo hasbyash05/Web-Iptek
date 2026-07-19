@@ -256,6 +256,36 @@ function renderProfilData() {
             `;
         }).join('');
     }
+
+    // Render Kabinet Panacea
+    if (UKM_DATA.kabinet) {
+        const kabinetTitle = document.getElementById('kabinetTitle');
+        if (kabinetTitle) kabinetTitle.textContent = UKM_DATA.kabinet.name;
+
+        const kabinetPeriode = document.getElementById('kabinetPeriode');
+        if (kabinetPeriode) kabinetPeriode.textContent = UKM_DATA.kabinet.periode;
+
+        const kabinetLogoImg = document.getElementById('kabinetLogoImg');
+        if (kabinetLogoImg) {
+            kabinetLogoImg.src = resolveImageUrl(UKM_DATA.fotoWebsite?.kabinet || UKM_DATA.kabinet.logo);
+        }
+
+        const kabinetDesc = document.getElementById('kabinetDesc');
+        if (kabinetDesc) kabinetDesc.textContent = UKM_DATA.kabinet.description;
+
+        const kabinetArtiList = document.getElementById('kabinetArtiList');
+        if (kabinetArtiList && UKM_DATA.kabinet.artiLogo) {
+            kabinetArtiList.innerHTML = UKM_DATA.kabinet.artiLogo.map((item, idx) => {
+                const text = typeof item === 'string' ? item : `${item.title}: ${item.description}`;
+                return `
+                    <div class="lambang-editorial-item">
+                        <span class="lambang-num">${idx + 1}.</span>
+                        <span class="lambang-text">${text}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
 }
 
 // Event delegation for filter buttons

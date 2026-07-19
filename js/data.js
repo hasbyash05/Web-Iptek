@@ -50,7 +50,10 @@ const FOTO_WEBSITE = {
         "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80"
     ],
 
-    // D. FOTO DEFAULT CADANGAN (Jika ada link foto artikel yang rusak/kosong)
+    // D. FOTO LOGO KABINET PANACEA
+    kabinet: "img/logo.jpg",
+
+    // E. FOTO DEFAULT CADANGAN (Jika ada link foto artikel yang rusak/kosong)
     defaultImage: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80"
 };
 
@@ -84,6 +87,27 @@ Maka dengan ini, kami mahasiswa STIKES Semarang menyatakan tekad untuk menghimpu
         "Warna merah melambangkan sikap semangat dan berani dalam bertindak serta mengambil suatu keputusan.",
         "Warna hitam melambangkan kekuatan dan kekompakan dalam memajukan UKM IPTEK."
     ],
+
+    kabinet: {
+        name: "Kabinet Panacea",
+        periode: "Periode 2025-2026",
+        logo: FOTO_WEBSITE.kabinet || "img/logo.jpg",
+        description: "Panacea (dari bahasa Yunani: Panakeia) bermakna penawar atau solusi komprehensif untuk segala tantangan dan permasalahan. Sebagai organisasi kemahasiswaan di bidang Ilmu Pengetahuan dan Teknologi Sekolah Tinggi Ilmu Kesehatan Semarang, Kabinet Panacea berkomitmen menjadi wadah solutif, inovatif, dan harmonis yang mampu menjawab dinamika serta kebutuhan pengembangan kompetensi medis dan elektromedika bagi seluruh anggota.",
+        artiLogo: [
+            {
+                title: "Filosofi Panacea",
+                description: "Melambangkan tekad kepengurusan sebagai solusi komprehensif dan penawar atas setiap tantangan organisasi serta pengembangan teknologi kesehatan."
+            },
+            {
+                title: "Bentuk & Struktur Logo",
+                description: "Mencerminkan integrasi harmonis antara keilmuan medis dan teknologi masa depan yang dinamis, progresif, dan berkelanjutan."
+            },
+            {
+                title: "Warna & Karakter Visual",
+                description: "Melambangkan profesionalisme, ketajaman nalar ilmiah, serta semangat kekeluargaan dalam mengabdi kepada almamater dan masyarakat."
+            }
+        ]
+    },
 
     heroSlides: [
         {
