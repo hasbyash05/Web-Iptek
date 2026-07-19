@@ -765,8 +765,8 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     </div>
                     <div class="brand-divider"></div>
                     <div class="brand-text">
-                        <div class="brand-title" data-i18n="hero_unit">UNIT KEGIATAN MAHASISWA</div>
-                        <div class="brand-subtitle" data-i18n="hero_univ">ILMU PENGETAHUAN DAN TEKNOLOGI</div>
+                        <div class="brand-title">UNIT KEGIATAN MAHASISWA</div>
+                        <div class="brand-subtitle">ILMU PENGETAHUAN DAN TEKNOLOGI</div>
                     </div>
                 </div>
 
@@ -791,19 +791,18 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     <div class="nav-overlay-inner">
                         <div class="nav-left-group">
                             <span
-                                style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;" data-i18n="nav_admin_menu">Menu
+                                style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Menu
                                 Admin CMS</span>
-                            <div class="nav-overlay-item" onclick="window.location.href='index.html'" data-i18n="nav_public_web">Lihat Website Publik
+                            <div class="nav-overlay-item" onclick="window.location.href='index.html'">Lihat Website Publik
                             </div>
                             <?php if ($is_logged_in): ?>
                                 <div class="nav-overlay-item" onclick="window.location.href='?logout=true'"
-                                    style="color: #ef4444;" data-i18n="nav_logout">Keluar (Logout)</div>
+                                    style="color: #ef4444;">Keluar (Logout)</div>
                             <?php endif; ?>
                         </div>
                         <div class="nav-right-group">
-                            <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;" data-i18n="nav_more">Lainnya & Pengaturan</span>
-                            <div class="nav-small-item" id="langBtnTextAdmin" onclick="toggleLanguage()" style="color: #111111; font-weight: 600; cursor: pointer;">Bahasa Indonesia</div>
-                            <div class="nav-small-item" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);" data-i18n="nav_admin">Panel Admin CMS</div>
+                            <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;">Lainnya & Pengaturan</span>
+                            <div class="nav-small-item" onclick="window.location.href='admin.php'" style="color: var(--accent-primary);">Panel Admin CMS</div>
                         </div>
                     </div>
                 </div>
@@ -1370,7 +1369,7 @@ const UKM_DATA = ${dataString};
                             style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-left: 0.75rem;">UKM
                             IPTEK STIKES SEMARANG</span>
                     </div>
-                    <div class="footer-copyright" style="font-size: 0.9rem; color: var(--text-muted);" data-i18n="footer_admin_copyright">
+                    <div class="footer-copyright" style="font-size: 0.9rem; color: var(--text-muted);">
                         &copy; 2025 - 2026 Portal Administrator UKM IPTEK STIKES Semarang. All Rights Reserved.
                     </div>
                 </div>

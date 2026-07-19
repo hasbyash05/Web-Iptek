@@ -295,8 +295,6 @@ window.applyLanguage = function (lang) {
 
     const webBtnText = document.getElementById('langBtnTextWeb');
     if (webBtnText) webBtnText.textContent = lang === 'ID' ? 'Bahasa Indonesia' : 'English';
-    const adminBtnText = document.getElementById('langBtnTextAdmin');
-    if (adminBtnText) adminBtnText.textContent = lang === 'ID' ? 'Bahasa Indonesia' : 'English';
 
     if (typeof renderProfilData === 'function') renderProfilData();
     if (typeof renderDepartemen === 'function') renderDepartemen();
