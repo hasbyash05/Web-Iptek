@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initGoogleSheetsBlog();
     initModalEvents();
     initHeroImageSequence();
+    initVariableFontCursorProximity();
     document.addEventListener('click', (e) => {
         const ctaBtn = e.target.closest('[data-cta]');
         if (ctaBtn) {
@@ -167,7 +168,7 @@ const I18N_DICT = {
 
         // Dynamic strings & legacy/alternate data-lang keys
         hero_unit: "STUDENT ACTIVITY UNIT",
-        hero_univ: "SCIENCE AND TECHNOLOGY",
+        hero_univ: "SCIENCE AND<br>TECHNOLOGY",
         hero_sub: "SYNERGISTIC, SMART, QUALIFIED",
         home_about_label: "About Us",
         home_about_title: "Center for Innovation & Health Student Reasoning",
@@ -1153,4 +1154,144 @@ function handleHeroSequenceTabChange(tabId) {
     } else {
         if (heroSequenceState.stopTracking) heroSequenceState.stopTracking();
     }
+}
+
+/* --- Variable Font Cursor Proximity Effect (Hero H1) --- */
+function initVariableFontCursorProximity() {
+    const container = document.getElementById('minimalHero');
+    const textEl = document.querySelector('.minimal-hero-main');
+    if (!container || !textEl) return;
+
+    const RADIUS = 120;
+    const FROM_WEIGHT = 100;
+    const TO_WEIGHT = 900;
+    const DEFAULT_WEIGHT = 800; // matches original font-weight
+
+    function splitTextToChars(el) {
+        const childNodes = Array.from(el.childNodes);
+        el.innerHTML = '';
+        const chars = [];
+        for (const node of childNodes) {
+            if (node.nodeName === 'BR') {
+                el.appendChild(document.createElement('br'));
+                continue;
+            }
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                const wrapper = document.createElement(node.nodeName);
+                if (node.getAttribute('style')) wrapper.setAttribute('style', node.getAttribute('style'));
+                if (node.className) wrapper.className = node.className;
+                const innerChars = splitTextToChars(node);
+                while (node.firstChild) {
+                    wrapper.appendChild(node.firstChild);
+                }
+                el.appendChild(wrapper);
+                chars.push(...innerChars);
+                continue;
+            }
+            const text = node.textContent || '';
+            const words = text.split(/(\s+)/);
+            for (const token of words) {
+                if (!token) continue;
+                if (/^\s+$/.test(token)) {
+                    const space = document.createElement('span');
+                    space.textContent = ' ';
+                    space.className = 'vfcp-space';
+                    el.appendChild(space);
+                } else {
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'vfcp-word';
+                    for (const char of token) {
+                        const span = document.createElement('span');
+                        span.textContent = char;
+                        span.className = 'vfcp-char';
+                        span.style.fontVariationSettings = "'wght' " + DEFAULT_WEIGHT;
+                        wordSpan.appendChild(span);
+                        chars.push(span);
+                    }
+                    el.appendChild(wordSpan);
+                }
+            }
+        }
+        return chars;
+    }
+
+    let heroChars = splitTextToChars(textEl);
+
+    function fixCharWidths() {
+        heroChars.forEach(span => {
+            span.style.width = '';
+            span.style.fontVariationSettings = "'wght' " + DEFAULT_WEIGHT;
+        });
+        const widths = heroChars.map(span => span.getBoundingClientRect().width);
+        heroChars.forEach((span, i) => {
+            if (widths[i] > 0) {
+                span.style.width = widths[i] + 'px';
+                span.style.textAlign = 'center';
+            }
+        });
+    }
+
+    fixCharWidths();
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            fixCharWidths();
+        });
+    }
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            fixCharWidths();
+        }, 100);
+    });
+
+    let rafId = null;
+    let currentMouseX = 0;
+    let currentMouseY = 0;
+
+    function updateWeights() {
+        for (let i = 0; i < heroChars.length; i++) {
+            const span = heroChars[i];
+            const rect = span.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dist = Math.sqrt(
+                (currentMouseX - cx) * (currentMouseX - cx) +
+                (currentMouseY - cy) * (currentMouseY - cy)
+            );
+            // Invert: chars near cursor become THIN, far chars stay bold
+            const proximity = Math.max(0, 1 - dist / RADIUS);
+            const weight = DEFAULT_WEIGHT - (DEFAULT_WEIGHT - FROM_WEIGHT) * proximity;
+            span.style.fontVariationSettings = "'wght' " + Math.round(weight);
+        }
+    }
+
+    function onMouseMove(e) {
+        currentMouseX = e.clientX;
+        currentMouseY = e.clientY;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(updateWeights);
+    }
+
+    function onMouseLeave() {
+        if (rafId) cancelAnimationFrame(rafId);
+        heroChars.forEach(span => {
+            span.style.fontVariationSettings = "'wght' " + DEFAULT_WEIGHT;
+        });
+    }
+
+    container.addEventListener('mousemove', onMouseMove);
+    container.addEventListener('mouseleave', onMouseLeave);
+
+    // Re-init chars after language switch (i18n replaces innerHTML)
+    const origApplyLang = window.applyLanguage;
+    window.applyLanguage = function (lang) {
+        origApplyLang(lang);
+        setTimeout(() => {
+            heroChars = splitTextToChars(textEl);
+            fixCharWidths();
+        }, 50);
+    };
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Outfit:wght@100..900&display=swap');
 
 :root {
   --bg-primary: hsl(0, 0%, 98%);
@@ -748,7 +748,7 @@ main {
 }
 
 .minimal-hero-content {
-  max-width: 1100px;
+  max-width: 1350px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -775,8 +775,8 @@ main {
 
 .minimal-hero-main {
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(2.2rem, 6.5vw, 5.5rem);
-  font-weight: 800;
+  font-size: clamp(1.8rem, 5.2vw, 4.6rem);
+  font-variation-settings: 'wght' 800;
   color: #0f172a;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -799,6 +799,39 @@ main {
 
 [data-theme="dark"] .minimal-hero-sub {
   color: #fff;
+}
+
+/* --- Variable Font Cursor Proximity (Hero H1) --- */
+.minimal-hero-main .vfcp-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.minimal-hero-main .vfcp-char {
+  display: inline-block;
+  font-weight: normal; /* prevent inherited font-weight from overriding variation */
+  font-variation-settings: 'wght' 800;
+  transition: font-variation-settings 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: font-variation-settings;
+}
+
+.minimal-hero-main .vfcp-space {
+  display: inline;
+}
+
+/* Touch-device fallback: subtle animated weight cycle on hero */
+@media (hover: none) {
+  .minimal-hero-main .vfcp-char {
+    animation: vfcpPulse 3s ease-in-out infinite alternate;
+  }
+  .minimal-hero-main .vfcp-char:nth-child(odd) { animation-delay: 0.2s; }
+  .minimal-hero-main .vfcp-char:nth-child(3n) { animation-delay: 0.4s; }
+}
+
+@keyframes vfcpPulse {
+  0% { font-variation-settings: 'wght' 300; }
+  50% { font-variation-settings: 'wght' 900; }
+  100% { font-variation-settings: 'wght' 300; }
 }
 
 /* --- Homepage Scrollable Sections --- */

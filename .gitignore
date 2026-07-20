@@ -1,2 +1,5 @@
 # Ignore local zip archives
 *.zip
+
+# Dependency directories
+node_modules/
