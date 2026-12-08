@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroImageSequence();
     initVariableFontCursorProximity();
     if (typeof initLambangAnatomy === 'function') initLambangAnatomy();
+    if (typeof initKabinetShowcase === 'function') initKabinetShowcase();
     document.addEventListener('click', (e) => {
         const ctaBtn = e.target.closest('[data-cta]');
         if (ctaBtn) {
@@ -136,6 +137,7 @@ const I18N_DICT = {
         sec_lb_lead: "UKM IPTEK STIKES Semarang was established as a forum for student aspiration, creativity, and innovation in developing their potential and making real contributions to the advancement of health technology in Indonesia.",
         sec_lb_heading: "Formation Background",
         sec_org_info: "Organization Information",
+        lb_metric_prinsip: "Core Principles",
         sec_status_title: "Organization Status",
         sec_tujuan_title: "Objectives",
         sec_lambang_title: "Symbol Meaning",
@@ -335,6 +337,7 @@ window.applyLanguage = function (lang) {
 
     if (typeof renderProfilData === 'function') renderProfilData();
     if (typeof refreshLambangAnatomy === 'function') refreshLambangAnatomy();
+    if (typeof refreshKabinetShowcase === 'function') refreshKabinetShowcase();
     if (typeof renderDepartemen === 'function') renderDepartemen();
     if (typeof renderArticles === 'function') renderArticles(typeof currentArticleCategory !== 'undefined' ? currentArticleCategory : 'all');
     if (typeof renderHomeLatestArticles === 'function') renderHomeLatestArticles();
@@ -472,6 +475,12 @@ function switchSubTab(subTabId, skipScroll = false) {
     } else if (lenisInstance) {
         lenisInstance.resize();
     }
+    if (typeof updateLbScrollReveal === 'function') {
+        requestAnimationFrame(updateLbScrollReveal);
+    }
+    if (typeof updateIntiStickyCrossfade === 'function') {
+        requestAnimationFrame(updateIntiStickyCrossfade);
+    }
 }
 
 /* --- 2.6 Sub-tab switching for Departemen --- */
@@ -487,40 +496,159 @@ function switchDepSubTab(depId, skipScroll = false) {
     } else if (lenisInstance) {
         lenisInstance.resize();
     }
+    if (typeof updateLbScrollReveal === 'function') {
+        requestAnimationFrame(updateLbScrollReveal);
+    }
+    if (typeof updateIntiStickyCrossfade === 'function') {
+        requestAnimationFrame(updateIntiStickyCrossfade);
+    }
 }
 
 /* --- 3. Render Profil Data (all sub-tabs) --- */
+let lbRevealScrollBound = false;
+
+function updateLbScrollReveal() {
+    const profilTab = document.getElementById('tab-profil');
+    if (!profilTab || !profilTab.classList.contains('active')) return;
+
+    const vh = window.innerHeight || 800;
+    ['sub-latar-belakang', 'sub-visi-misi'].forEach((subId) => {
+        const sub = document.getElementById(subId);
+        if (!sub || !sub.classList.contains('active')) return;
+        sub.querySelectorAll('.lb-chapter-text').forEach((p) => {
+            const words = p.querySelectorAll('.lb-reveal-word');
+            if (!words.length) return;
+            const rect = p.getBoundingClientRect();
+            const progress = Math.max(0, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.45 + rect.height * 0.45)));
+            const litCount = Math.floor(progress * (words.length + 3));
+            words.forEach((w, i) => w.classList.toggle('is-lit', i <= litCount));
+        });
+    });
+}
+
 function renderProfilData() {
     const isEn = getCurrentLang() === 'EN';
 
     const lbText = document.getElementById('latarBelakangText');
     if (lbText) {
         const pembukaanText = isEn ? I18N_DICT.EN.dyn_pembukaan : UKM_DATA.organization.pembukaan;
-        lbText.innerHTML = pembukaanText.replace(/\n/g, '<br>');
+        const paragraphs = pembukaanText.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+        const chapterTitles = isEn
+            ? ['Mandate of Knowledge', 'Hub for Medical Innovation', 'Commitment & Principles']
+            : ['Amanat Keilmuan', 'Wadah Inovasi Kesehatan', 'Komitmen & Prinsip'];
+
+        const bannerImgs = (UKM_DATA.fotoWebsite && Array.isArray(UKM_DATA.fotoWebsite.heroBanner))
+            ? UKM_DATA.fotoWebsite.heroBanner
+            : [];
+        const fallbackImg = (UKM_DATA.fotoWebsite && UKM_DATA.fotoWebsite.defaultImage)
+            ? UKM_DATA.fotoWebsite.defaultImage
+            : 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=1200&q=80';
+
+        const buildInterlude = (imgUrl, alt) => {
+            const safe = resolveImageUrl(imgUrl || fallbackImg);
+            return `
+                <div class="dep-photo-stage lb-photo-interlude">
+                    <img src="${safe}" alt="${alt}" loading="lazy" class="dep-photo-img dep-photo-base" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                    <img src="${safe}" alt="" aria-hidden="true" loading="lazy" class="dep-photo-img dep-photo-color" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                    <div class="dep-photo-fade dep-photo-fade--top" aria-hidden="true"></div>
+                    <div class="dep-photo-fade dep-photo-fade--bottom" aria-hidden="true"></div>
+                    <div class="dep-photo-fade dep-photo-fade--left" aria-hidden="true"></div>
+                    <div class="dep-photo-fade dep-photo-fade--right" aria-hidden="true"></div>
+                </div>
+            `;
+        };
+
+        let html = '';
+        paragraphs.forEach((para, idx) => {
+            const wordsHtml = para.split(/\s+/).filter(Boolean).map(w => `<span class="lb-reveal-word">${w}</span>`).join(' ');
+            const num = String(idx + 1).padStart(2, '0');
+            const heading = chapterTitles[idx] || `0${idx + 1}`;
+            html += `
+                <article class="lb-chapter">
+                    <div class="lb-chapter-meta">
+                        <span class="lb-chapter-num">${num}</span>
+                        <h3 class="lb-chapter-heading">${heading}</h3>
+                    </div>
+                    <p class="lb-chapter-text">${wordsHtml}</p>
+                </article>
+            `;
+            if (idx === 0) {
+                html += buildInterlude(bannerImgs[0], 'Pelatihan & Praktikum Alat Elektromedik UKM IPTEK');
+            } else if (idx === 1) {
+                html += buildInterlude(bannerImgs[1], 'MAKRAB UKM IPTEK STIKES Semarang');
+            } else if (idx === 2) {
+                html += buildInterlude(bannerImgs[2], 'Wisuda XXV & Sumpah Profesi STIKES Semarang bersama UKM IPTEK');
+            }
+        });
+
+        lbText.innerHTML = html;
+        bindDepPhotoHoverEvents(lbText);
+        updateLbScrollReveal();
+
+        if (!lbRevealScrollBound) {
+            lbRevealScrollBound = true;
+            window.addEventListener('scroll', updateLbScrollReveal, { passive: true });
+            if (window.lenis && typeof window.lenis.on === 'function') {
+                window.lenis.on('scroll', updateLbScrollReveal);
+            }
+        }
     }
 
     const identitas = document.getElementById('identitasOrg');
     if (identitas) {
         identitas.innerHTML = `
-            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_name_label : 'Nama Organisasi'}</span><span class="spec-value">${UKM_DATA.organization.name}</span></div>
-            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_fullname_label : 'Nama Lengkap'}</span><span class="spec-value">${UKM_DATA.organization.fullName}</span></div>
-            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_founded_label : 'Didirikan'}</span><span class="spec-value">${UKM_DATA.organization.founded}</span></div>
-            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_status_label : 'Status'}</span><span class="spec-value">${isEn ? I18N_DICT.EN.dyn_visi : UKM_DATA.organization.status}</span></div>
-            <div class="spec-row"><span class="spec-label">${isEn ? I18N_DICT.EN.dyn_campus_label : 'Kampus'}</span><span class="spec-value">${UKM_DATA.organization.campus}</span></div>
+            <div class="lb-spec-cell"><span class="lb-spec-label">${isEn ? I18N_DICT.EN.dyn_name_label : 'Nama Organisasi'}</span><span class="lb-spec-val">${UKM_DATA.organization.name}</span></div>
+            <div class="lb-spec-cell"><span class="lb-spec-label">${isEn ? I18N_DICT.EN.dyn_founded_label : 'Didirikan'}</span><span class="lb-spec-val">${UKM_DATA.organization.founded}</span></div>
+            <div class="lb-spec-cell"><span class="lb-spec-label">${isEn ? I18N_DICT.EN.dyn_campus_label : 'Kampus'}</span><span class="lb-spec-val">${UKM_DATA.organization.campus}</span></div>
+            <div class="lb-spec-cell"><span class="lb-spec-label">${isEn ? I18N_DICT.EN.dyn_fullname_label : 'Nama Lengkap'}</span><span class="lb-spec-val">${UKM_DATA.organization.fullName}</span></div>
         `;
     }
 
     const visiText = document.getElementById('visiText');
     if (visiText) visiText.textContent = isEn ? I18N_DICT.EN.dyn_visi : UKM_DATA.visiMisi.visi;
 
+    const visiHero = document.getElementById('visiHeroStage');
+    if (visiHero && !visiHero.dataset.hoverBound) {
+        visiHero.dataset.hoverBound = '1';
+        visiHero.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            const rect = visiHero.getBoundingClientRect();
+            const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            visiHero.style.setProperty('--mx', `${px.toFixed(1)}%`);
+            visiHero.style.setProperty('--my', `${py.toFixed(1)}%`);
+            visiHero.classList.add('is-hovering');
+        });
+        visiHero.addEventListener('pointerleave', () => {
+            visiHero.classList.remove('is-hovering');
+        });
+    }
+
     const tujuanList = document.getElementById('tujuanList');
     if (tujuanList) {
         const tujuanArr = isEn ? I18N_DICT.EN.dyn_tujuan : UKM_DATA.visiMisi.tujuan;
-        tujuanList.innerHTML = tujuanArr.map((item, idx) => `
-            <div class="tujuan-editorial-item">
-                <span class="tujuan-num">0${idx + 1}.</span> <span>${item}</span>
-            </div>
-        `).join('');
+        const tujuanHeadings = isEn
+            ? ['Innovation & Research', 'Regional & National Competitions', 'Collaborative Excellence']
+            : ['Inovasi & Penelitian', 'Kompetisi Regional & Nasional', 'Kolaborasi & Keunggulan'];
+
+        let tHtml = '';
+        tujuanArr.forEach((item, idx) => {
+            const wordsHtml = item.split(/\s+/).filter(Boolean).map(w => `<span class="lb-reveal-word">${w}</span>`).join(' ');
+            const num = String(idx + 1).padStart(2, '0');
+            const heading = tujuanHeadings[idx] || `Tujuan ${num}`;
+            tHtml += `
+                <article class="lb-chapter">
+                    <div class="lb-chapter-meta">
+                        <span class="lb-chapter-num">${num}</span>
+                        <h3 class="lb-chapter-heading">${heading}</h3>
+                    </div>
+                    <p class="lb-chapter-text">${wordsHtml}</p>
+                </article>
+            `;
+        });
+
+        tujuanList.innerHTML = tHtml;
+        updateLbScrollReveal();
     }
 
     const lambangList = document.getElementById('lambangList');
@@ -596,6 +724,118 @@ function handleFormSubmit(event) {
 }
 
 /* --- 8. Render Departemen / Divisi Kerja (Model Sub-Tab per Divisi) --- */
+function buildDepGalleryRow(titleText, imgSrc, altText, fallbackImg, subLabel = '', extraClass = '', dataAttr = '') {
+    const safeSrc = resolveImageUrl(imgSrc || fallbackImg);
+    return `
+        <div class="dep-gallery-row ${extraClass}" ${dataAttr}>
+            <header class="dep-side-title">
+                ${subLabel ? `<span class="dep-side-eyebrow">${subLabel}</span>` : ''}
+                <h2 class="dep-side-heading">${titleText}</h2>
+                <div class="dep-side-rule" aria-hidden="true"></div>
+            </header>
+            <div class="dep-photo-stage">
+                <img src="${safeSrc}" alt="${altText}" loading="lazy" class="dep-photo-img dep-photo-base" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                <img src="${safeSrc}" alt="" aria-hidden="true" loading="lazy" class="dep-photo-img dep-photo-color" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                <div class="dep-photo-fade dep-photo-fade--top" aria-hidden="true"></div>
+                <div class="dep-photo-fade dep-photo-fade--bottom" aria-hidden="true"></div>
+                <div class="dep-photo-fade dep-photo-fade--left" aria-hidden="true"></div>
+                <div class="dep-photo-fade dep-photo-fade--right" aria-hidden="true"></div>
+            </div>
+        </div>
+    `;
+}
+
+function bindDepPhotoHoverEvents(container) {
+    container.querySelectorAll('.dep-photo-stage').forEach((stage) => {
+        stage.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            const rect = stage.getBoundingClientRect();
+            const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            stage.style.setProperty('--mx', `${px.toFixed(1)}%`);
+            stage.style.setProperty('--my', `${py.toFixed(1)}%`);
+            stage.classList.add('is-hovering');
+        });
+        stage.addEventListener('pointerleave', () => {
+            stage.classList.remove('is-hovering');
+        });
+        stage.addEventListener('click', () => {
+            stage.classList.toggle('is-touched');
+        });
+    });
+}
+
+let depIntiScrollBound = false;
+
+function updateIntiStickyCrossfade() {
+    const depTab = document.getElementById('tab-departemen');
+    const intiSub = document.getElementById('dep-sub-inti');
+    const track = document.getElementById('depIntiTrack');
+    if (!depTab || !intiSub || !track) return;
+    if (!depTab.classList.contains('active') || !intiSub.classList.contains('active')) return;
+
+    const slides = track.querySelectorAll('.dep-sticky-slide');
+    const dots = track.querySelectorAll('[data-inti-jump]');
+    const count = slides.length;
+    if (!count) return;
+
+    const rect = track.getBoundingClientRect();
+    const scrollable = Math.max(1, track.offsetHeight - (window.innerHeight - 60));
+    const scrolled = Math.max(0, 60 - rect.top);
+    const p = Math.max(0, Math.min(1, scrolled / scrollable));
+
+    // Continuous smooth crossfade across the 3 slides (0 -> 1 -> 2)
+    const pos = p * (count - 1);
+    const activeIdx = Math.round(pos);
+
+    slides.forEach((slide, i) => {
+        const dist = Math.abs(pos - i);
+        // Smooth bell curve opacity: 1 when centered on slide, fades smoothly to 0 as you scroll to next
+        const opacity = Math.max(0, Math.min(1, 1 - dist * 1.18));
+        const shiftY = (i - pos) * 18;
+        const scale = 0.975 + opacity * 0.025;
+        slide.style.opacity = opacity.toFixed(3);
+        slide.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        slide.style.pointerEvents = opacity > 0.45 ? 'auto' : 'none';
+        slide.setAttribute('aria-hidden', opacity > 0.45 ? 'false' : 'true');
+    });
+
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === activeIdx);
+    });
+}
+
+function bindIntiStickyCrossfade(container) {
+    const track = container.querySelector('#depIntiTrack');
+    if (track) {
+        track.querySelectorAll('[data-inti-jump]').forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const idx = Number(dot.getAttribute('data-inti-jump'));
+                const slidesCount = track.querySelectorAll('.dep-sticky-slide').length || 3;
+                const scrollable = Math.max(1, track.offsetHeight - (window.innerHeight - 60));
+                const trackTop = track.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+                const destY = Math.max(0, trackTop - 60 + (idx / (slidesCount - 1)) * scrollable);
+                if (window.lenis && typeof window.lenis.scrollTo === 'function') {
+                    window.lenis.scrollTo(destY);
+                } else {
+                    window.scrollTo({ top: destY, behavior: 'smooth' });
+                }
+            });
+        });
+    }
+
+    updateIntiStickyCrossfade();
+
+    if (!depIntiScrollBound) {
+        depIntiScrollBound = true;
+        window.addEventListener('scroll', updateIntiStickyCrossfade, { passive: true });
+        window.addEventListener('resize', updateIntiStickyCrossfade, { passive: true });
+        if (window.lenis && typeof window.lenis.on === 'function') {
+            window.lenis.on('scroll', updateIntiStickyCrossfade);
+        }
+    }
+}
+
 function renderDepartemen() {
     const container = document.getElementById('departemenSubTabsContainer');
     if (!container || !UKM_DATA.departemen) return;
@@ -606,53 +846,48 @@ function renderDepartemen() {
 
     container.innerHTML = UKM_DATA.departemen.map((dep, idx) => {
         const depName = isEn && I18N_DICT.EN.dyn_dep_names[dep.id] ? I18N_DICT.EN.dyn_dep_names[dep.id] : dep.name;
-        let cardsHtml = '';
+
         if (dep.id === 'inti') {
-            cardsHtml = `
-                <div>
-                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.ketuaWakil || fallbackImg)}" alt="Ketua dan Wakil Ketua" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
-                    </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_ketua_wakil : 'Ketua & Wakil Ketua'}</h3>
-                </div>
+            const items = [
+                { title: isEn ? I18N_DICT.EN.dyn_ketua_wakil : 'Ketua & Wakil Ketua', img: fotoDep.ketuaWakil, alt: 'Ketua dan Wakil Ketua' },
+                { title: isEn ? I18N_DICT.EN.dyn_sekretaris : 'Sekretaris', img: fotoDep.sekretaris, alt: 'Sekretaris' },
+                { title: isEn ? I18N_DICT.EN.dyn_bendahara : 'Bendahara', img: fotoDep.bendahara, alt: 'Bendahara' }
+            ];
 
-                <div>
-                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.sekretaris || fallbackImg)}" alt="Sekretaris" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
-                    </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_sekretaris : 'Sekretaris'}</h3>
-                </div>
+            const slidesHtml = items.map((it, sIdx) =>
+                buildDepGalleryRow(it.title, it.img, it.alt, fallbackImg, depName, 'dep-sticky-slide', `data-inti-slide="${sIdx}"`)
+            ).join('');
 
-                <div>
-                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(fotoDep.bendahara || fallbackImg)}" alt="Bendahara" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
-                    </div>
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-top: 1rem;">${isEn ? I18N_DICT.EN.dyn_bendahara : 'Bendahara'}</h3>
-                </div>
-            `;
-        } else {
-            const divisiImg = fotoDep[dep.id] || fallbackImg;
-            cardsHtml = `
-                <div>
-                    <div style="width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--accent-subtle); border: 1px solid var(--border-color);">
-                        <img src="${resolveImageUrl(divisiImg)}" alt="${depName}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackImg}';">
+            const dotsHtml = items.map((it, sIdx) =>
+                `<button type="button" class="dep-sticky-dot ${sIdx === 0 ? 'is-active' : ''}" data-inti-jump="${sIdx}" aria-label="${it.title}" title="${it.title}"></button>`
+            ).join('');
+
+            return `
+                <div id="dep-sub-inti" class="sub-tab-content ${idx === 0 ? 'active' : ''}">
+                    <div class="dep-sticky-track" id="depIntiTrack">
+                        <div class="dep-sticky-viewport">
+                            ${slidesHtml}
+                            <div class="dep-sticky-dots" aria-label="Navigasi Pengurus Inti">
+                                ${dotsHtml}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
         }
 
+        const singleRow = buildDepGalleryRow(depName, fotoDep[dep.id], depName, fallbackImg, '');
         return `
             <div id="dep-sub-${dep.id}" class="sub-tab-content ${idx === 0 ? 'active' : ''}">
-                <div class="editorial-hero" style="margin-bottom: ${dep.id === 'inti' ? '2.5rem' : '3.5rem'};">
-                    <h2 class="editorial-title">${depName}</h2>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 3.5rem; max-width: 900px; margin: 0 auto 4rem auto;">
-                    ${cardsHtml}
+                <div class="dep-gallery-stack dep-gallery-single">
+                    ${singleRow}
                 </div>
             </div>
         `;
     }).join('');
+
+    bindDepPhotoHoverEvents(container);
+    bindIntiStickyCrossfade(container);
 }
 
 /* --- 10.5. Render Home Latest Articles --- */

@@ -1,0 +1,298 @@
+/* lambang.css — Minimalist Gallery-Grade 360° Emblem Stage (Matching Kabinet Panacea)
+   Zero boxy frames, zero chunky toolbars, Marcellus + Inter typography, soft gradient hover info veil. */
+
+.lambang-anatomy-root {
+  width: 100%;
+}
+
+.anat-stage {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -2.5rem;
+  height: calc(100dvh - 60px);
+  max-height: 780px;
+  min-height: 520px;
+  background: radial-gradient(circle at 54% 48%, #ffffff 0%, var(--bg-primary) 68%, #f1f1ef 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+  --anat-card: #fbfbfa;
+  --anat-top: #ffffff;
+  --anat-shade-0: #dcdcd9;
+  --anat-shade-1: #e5e5e2;
+  --anat-shade-2: #ededea;
+  --anat-shade-3: #f4f4f1;
+  --anat-ink: #141417;
+  --anat-ink-side: #3f3f46;
+  --anat-red: #b91c1c;
+  --anat-red-side: #7f1d1d;
+  --anat-steel: #9ca3af;
+  --anat-steel-side: #52525b;
+  --anat-hi: #26262a;
+  --anat-mid: #8a8a8f;
+  --anat-lo: #b4b4b8;
+  --anat-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  animation: panSacredEnter 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anat-stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* Seamless bottom gradient into page background */
+.anat-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(to top, var(--bg-primary) 0%, rgba(250, 250, 250, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Graceful Minimalist Side Title (Matching Kabinet Panacea) */
+.anat-side-title {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4.5rem);
+  top: clamp(2.5rem, 9vh, 5.5rem);
+  z-index: 4;
+  pointer-events: none;
+  animation: panSacredEnter 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.anat-eyebrow {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+.anat-heading {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.anat-heading span {
+  display: block;
+}
+
+.anat-heading-rule {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(to right, var(--text-muted), transparent);
+}
+
+/* Borderless Centered 3D SVG Emblem */
+.anat-svg {
+  display: block;
+  width: min(640px, 86vw);
+  max-height: 82%;
+  height: auto;
+  overflow: visible;
+  z-index: 1;
+}
+
+.anat-halo {
+  fill: #8a8a80;
+  opacity: 0.22;
+  filter: blur(12px);
+  transform: translateY(6px);
+}
+
+.anat-guide-line {
+  stroke: var(--anat-mid);
+  stroke-width: 0.85;
+  stroke-dasharray: 2.5 3.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.anat-top { fill: var(--anat-top); stroke: none; }
+.anat-bot { fill: var(--anat-shade-2); stroke: none; }
+.anat-shade { stroke: none; }
+.anat-shade[data-shade="0"] { fill: var(--anat-shade-0); }
+.anat-shade[data-shade="1"] { fill: var(--anat-shade-1); }
+.anat-shade[data-shade="2"] { fill: var(--anat-shade-2); }
+.anat-shade[data-shade="3"] { fill: var(--anat-shade-3); }
+.anat-edge { fill: none; stroke: var(--anat-hi); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.anat-ink-fill { fill: var(--anat-ink); stroke: none; }
+.anat-ink-side { fill: var(--anat-ink-side); stroke: none; }
+.anat-ink-edge { fill: none; stroke: var(--anat-ink); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.anat-red-fill { fill: var(--anat-red); stroke: none; }
+.anat-red-side { fill: var(--anat-red-side); stroke: none; }
+.anat-steel-fill { fill: var(--anat-steel); stroke: none; }
+.anat-steel-side { fill: var(--anat-steel-side); stroke: none; }
+.anat-screw { fill: var(--anat-card); stroke: var(--anat-mid); stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+.anat-sphere-body { fill: var(--anat-ink); stroke: none; }
+.anat-sphere-rim { fill: none; stroke: var(--anat-ink-side); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.anat-sphere-hi { fill: #ffffff; opacity: 0.6; }
+.anat-eye-dot { fill: #ffffff; opacity: 0.85; }
+.anat-back-recess { fill: var(--anat-shade-1); stroke: var(--anat-mid); stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+.anat-back-stamp { font-family: var(--anat-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: var(--anat-hi); }
+.anat-back-sub { font-family: var(--anat-mono); font-size: 8.5px; letter-spacing: 0.1em; fill: var(--anat-mid); }
+.anat-logo-iptek { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 38px; letter-spacing: 0.04em; fill: var(--anat-ink); }
+.anat-logo-stikes { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; fill: var(--anat-red); }
+
+.anat-part {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.24s ease, filter 0.24s ease;
+}
+
+.anat-part.is-hovered { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12)); }
+.anat-part.is-selected { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.16)); }
+.anat-part.is-dimmed { opacity: 0.28; }
+
+/* Hover / Click Info Veil (Matching Kabinet Panacea soft gradient veil, zero harsh box) */
+.anat-info-veil {
+  position: absolute;
+  left: 0;
+  bottom: clamp(1.5rem, 5vh, 3.25rem);
+  width: min(460px, 88vw);
+  padding: 2rem clamp(1.5rem, 5vw, 4.5rem) 1.5rem;
+  background: radial-gradient(
+    ellipse 95% 95% at 18% 58%,
+    rgba(250, 250, 250, 0.94) 0%,
+    rgba(250, 250, 250, 0.75) 52%,
+    rgba(250, 250, 250, 0.2) 78%,
+    rgba(250, 250, 250, 0) 100%
+  );
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition:
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anat-info-veil.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.anat-info-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+  line-height: 1.32;
+}
+
+.anat-info-desc {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.84rem, 0.98vw, 0.92rem);
+  line-height: 1.68;
+  color: var(--text-secondary);
+  max-width: 340px;
+  margin: 0;
+}
+
+/* Quiet Minimalist Bottom-Right Controls (No borders, no chunky toolbars) */
+.anat-quiet-bar {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 4.5rem);
+  bottom: clamp(1.75rem, 5.5vh, 3.5rem);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: default;
+}
+
+.anat-view-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.anat-view-link {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.anat-view-link:hover,
+.anat-view-link.active {
+  color: var(--text-primary);
+}
+
+.anat-view-link.active {
+  border-bottom-color: var(--text-primary);
+}
+
+.anat-bar-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-color);
+}
+
+.anat-action-link {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.anat-action-link:hover {
+  opacity: 0.85;
+}
+
+.anat-action-link.is-exploded {
+  background: var(--text-primary);
+  color: var(--bg-card);
+}
+
+@media (max-width: 768px) {
+  .anat-side-title {
+    left: 1.25rem;
+    top: 1.5rem;
+  }
+  .anat-quiet-bar {
+    right: 1.25rem;
+    bottom: 1.25rem;
+    gap: 0.65rem;
+  }
+  .anat-view-links {
+    gap: 0.55rem;
+  }
+  .anat-info-veil {
+    width: 100%;
+    bottom: 3.75rem;
+    padding: 1.5rem 1.25rem 1rem;
+  }
+}

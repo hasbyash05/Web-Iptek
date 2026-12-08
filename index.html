@@ -99,8 +99,15 @@
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Graceful Minimalist Serif Font (Marcellus) for Kabinet Panacea -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=5.2">
+    <link rel="stylesheet" href="css/style.css?v=7.6">
+    <link rel="stylesheet" href="css/kabinet.css?v=6.9">
+    <link rel="stylesheet" href="css/lambang.css?v=7.1">
+    <link rel="stylesheet" href="css/latar-belakang.css?v=8.2">
 </head>
 
 <body>
@@ -358,86 +365,95 @@
 
             <!-- Latar Belakang -->
             <div id="sub-latar-belakang" class="sub-tab-content active">
-                <div class="editorial-hero">
-                    <h2 class="editorial-title" data-i18n="sec_lb_title">Mendorong Inovasi & Kreativitas Teknologi Kesehatan</h2>
-                    <p class="editorial-lead" data-i18n="sec_lb_lead">
-                        UKM IPTEK STIKES Semarang dibentuk sebagai wadah aspirasi, kreativitas, dan inovasi mahasiswa
-                        dalam mengembangkan potensi diri dan berkontribusi nyata pada kemajuan teknologi kesehatan di
-                        Indonesia.
-                    </p>
-                </div>
-
-                <div class="editorial-grid">
-                    <div class="editorial-main">
-                        <h3 class="section-heading" data-i18n="sec_lb_heading">Latar Belakang Pembentukan</h3>
-                        <div id="latarBelakangText" class="editorial-body"></div>
+                <!-- Full-Bleed Authentic Photo-Footage Hero (3 UKM IPTEK Photos Crossfading Smoothly) -->
+                <div class="lb-hero">
+                    <div class="lb-hero-reel" aria-hidden="true">
+                        <img src="img/lb-pelatihan.jpg?v=2" alt="" class="lb-reel-img lb-reel-1">
+                        <img src="img/lb-makrab.jpg?v=2" alt="" class="lb-reel-img lb-reel-2">
+                        <img src="img/lb-wisuda.jpg?v=2" alt="" class="lb-reel-img lb-reel-3">
                     </div>
-                    <div class="editorial-sidebar">
-                        <div class="tech-spec-box">
-                            <h4 class="spec-header" data-i18n="sec_org_info">Informasi Organisasi</h4>
-                            <div id="identitasOrg" class="spec-content"></div>
+                    <div class="lb-hero-scrim" aria-hidden="true"></div>
+                    <div class="lb-edge-fade lb-edge-fade--top" aria-hidden="true"></div>
+                    <div class="lb-edge-fade lb-edge-fade--bottom" aria-hidden="true"></div>
+
+                    <div class="lb-hero-inner">
+                        <div class="lb-hero-left">
+                            <h2 class="lb-hero-title" data-i18n="sec_lb_title">Mendorong Inovasi &amp; Kreativitas Teknologi Kesehatan</h2>
+                            <div class="lb-rule" aria-hidden="true"></div>
+                            <p class="lb-hero-lead" data-i18n="sec_lb_lead">
+                                UKM IPTEK STIKES Semarang dibentuk sebagai wadah aspirasi, kreativitas, dan inovasi mahasiswa
+                                dalam mengembangkan potensi diri dan berkontribusi nyata pada kemajuan teknologi kesehatan di
+                                Indonesia.
+                            </p>
+                        </div>
+
+                        <div class="lb-hero-metrics" aria-label="Ringkasan Organisasi">
+                            <div class="lb-metric">
+                                <span class="lb-metric-val">2019</span>
+                                <span class="lb-metric-lbl" data-i18n="dyn_founded_label">Didirikan</span>
+                            </div>
+                            <div class="lb-metric">
+                                <span class="lb-metric-val">06</span>
+                                <span class="lb-metric-lbl" data-i18n="lb_metric_prinsip">Prinsip Dasar</span>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Dynamic Chapters + Feathered Editorial Photography -->
+                <div id="latarBelakangText" class="lb-chapters-wrap"></div>
+
+                <!-- Clean Architectural Organization Specs -->
+                <section class="lb-specs-section">
+                    <h3 class="lb-specs-heading" data-i18n="sec_org_info">Informasi Organisasi</h3>
+                    <div id="identitasOrg" class="lb-specs-grid"></div>
+                </section>
             </div>
 
-            <!-- Status Organisasi -->
+            <!-- Status Organisasi & Tujuan -->
             <div id="sub-visi-misi" class="sub-tab-content">
-                <div class="editorial-hero" style="margin-bottom: 3.5rem;">
-                    <h2 class="editorial-title" data-i18n="sec_status_title">Status Organisasi</h2>
-                    <p class="editorial-lead" id="visiText"></p>
+                <!-- Full-Bleed Authentic Competition Photo-Footage Hero (B&W -> Color on cursor touch) -->
+                <div class="lb-hero lb-hero--interactive" id="visiHeroStage">
+                    <div class="lb-hero-reel" aria-hidden="true">
+                        <img src="img/tujuan-ikatemi-1.jpg" alt="" class="lb-reel-img lb-reel-single" style="object-position: center 54%;">
+                        <img src="img/tujuan-ikatemi-1.jpg" alt="" class="lb-reel-img lb-reel-single lb-reel-color" style="object-position: center 54%;">
+                    </div>
+                    <div class="lb-hero-scrim" aria-hidden="true"></div>
+                    <div class="lb-edge-fade lb-edge-fade--top" aria-hidden="true"></div>
+                    <div class="lb-edge-fade lb-edge-fade--bottom" aria-hidden="true"></div>
+
+                    <div class="lb-hero-inner">
+                        <div class="lb-hero-left">
+                            <h2 class="lb-hero-title" data-i18n="sec_status_title">Status Organisasi</h2>
+                            <div class="lb-rule" aria-hidden="true"></div>
+                            <p class="lb-hero-lead" id="visiText"></p>
+                        </div>
+
+                        <div class="lb-hero-metrics" aria-label="Ringkasan Tujuan">
+                            <div class="lb-metric">
+                                <span class="lb-metric-val">03</span>
+                                <span class="lb-metric-lbl" data-i18n="sec_tujuan_title">Tujuan</span>
+                            </div>
+                            <div class="lb-metric">
+                                <span class="lb-metric-val">2nd</span>
+                                <span class="lb-metric-lbl">IKATEMI PIT-2</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h2 class="editorial-title" data-i18n="sec_tujuan_title">Tujuan</h2>
-                    <div class="editorial-tujuan-list" id="tujuanList"></div>
-                </div>
+                <!-- Dynamic Tujuan Chapters + Feathered Competition Photography -->
+                <div id="tujuanList" class="lb-chapters-wrap"></div>
             </div>
 
             <!-- Arti Lambang -->
             <div id="sub-arti-lambang" class="sub-tab-content">
-                <div class="editorial-hero" style="margin-bottom: 2.5rem;">
-                    <h2 class="editorial-title" data-i18n="sec_lambang_title">Arti Lambang</h2>
-                    <p class="editorial-lead" style="font-weight: 600; color: var(--text-primary);" data-i18n="sec_lambang_sub">UKM Ilmu Pengetahuan
-                        dan Teknologi STIKES Semarang</p>
-                </div>
-
                 <div id="lambangAnatomyRoot" class="lambang-anatomy-root"></div>
-
-                <div class="editorial-lambang-list" id="lambangList"></div>
-
-                <div class="editorial-hero"
-                    style="margin-top: 4.5rem; margin-bottom: 2rem; padding-top: 3.5rem; border-top: 1px solid var(--border-color);">
-                    <h3 class="editorial-title" style="font-size: 1.8rem; margin-bottom: 1rem;" data-i18n="sec_lambang_quote">"BERSINERGI, CERDAS,
-                        BERKUALITAS"</h3>
-                    <p class="editorial-lead" data-i18n="sec_lambang_quotedesc">
-                        Menjadikan pribadi anggota UKM IPTEK STIKES Semarang yang bersinergi dalam bekerjasama dengan
-                        menanamkan pola pikir cerdas yang dibuktikan dengan kualitas nyata dalam pengembangan teknologi
-                        kesehatan.
-                    </p>
-                </div>
             </div>
 
             <!-- Kabinet Panacea -->
             <div id="sub-kabinet" class="sub-tab-content">
-                <div class="editorial-hero" style="margin-bottom: 2.5rem;">
-                    <h2 class="editorial-title" id="kabinetTitle">Kabinet Panacea</h2>
-                    <p class="editorial-lead" id="kabinetPeriode" style="font-weight: 600; color: var(--text-primary);">Periode 2025-2026</p>
-                </div>
-
-                <div class="lambang-logo-showcase" style="margin-bottom: 2.5rem;">
-                    <img id="kabinetLogoImg" src="img/logo.jpg" alt="Logo Kabinet Panacea" loading="lazy" class="lambang-showcase-img">
-                </div>
-
-                <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h3 class="section-heading" style="margin-bottom: 1rem;" data-i18n="sec_kabinet_filosofi">Filosofi & Deskripsi Kabinet</h3>
-                    <p id="kabinetDesc" class="editorial-lead" style="font-size: 1.05rem; line-height: 1.8; color: var(--text-secondary);"></p>
-                </div>
-
-                <div class="editorial-hero" style="margin-bottom: 2rem;">
-                    <h3 class="section-heading" style="margin-bottom: 1.5rem;" data-i18n="sec_kabinet_artilogo">Arti Logo Kabinet Panacea</h3>
-                    <div class="editorial-lambang-list" id="kabinetArtiList"></div>
-                </div>
+                <div id="kabinetShowcaseRoot" class="kabinet-showcase-root"></div>
             </div>
         </section>
 
@@ -611,9 +627,10 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
-    <script src="js/data.js?v=5.0"></script>
-    <script src="js/lambang-anatomy.js?v=5.2"></script>
-    <script src="js/app.js?v=5.2"></script>
+    <script src="js/data.js?v=7.9"></script>
+    <script src="js/lambang-anatomy.js?v=7.2"></script>
+    <script src="js/kabinet-showcase.js?v=6.7"></script>
+    <script src="js/app.js?v=8.2"></script>
 </body>
 
 </html>

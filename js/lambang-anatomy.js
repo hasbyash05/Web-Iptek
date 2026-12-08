@@ -1,24 +1,81 @@
-// lambang-anatomy.js — Interactive Isometric Exploded Anatomy for Lambang UKM IPTEK STIKES Semarang
-// Inspired by wheresryan22/anatomy: solid isometric layers, four-tone shading, staggered springs, and interactive part inspection.
+// lambang-anatomy.js — Full 360° 3D Interactive Isometric Exploded Anatomy for Lambang UKM IPTEK STIKES Semarang
+// Supports full free-orbit camera (front, side, top, bottom, back), camera presets, staggered spring explode, and click-to-inspect.
 
 (function () {
     'use strict';
 
-    const ISO_ELEVATION = 34 * (Math.PI / 180); // 34 deg tilt for readable medallion relief + clear vertical explosion
-    const SIN_E = Math.sin(ISO_ELEVATION);
-    const COS_E = Math.cos(ISO_ELEVATION);
-
-    // Center of SVG viewBox (0 0 680 490)
     const CX = 340;
-    const CY = 328;
+    const CY = 250;
+    const DEG = Math.PI / 180;
 
-    // Project 3D world point (x, y, z) -> 2D SVG point [px, py]
-    // x: right, y: down-forward on medallion plane, z: up along explode axis
-    function proj(x, y, z) {
-        return [
-            +(CX + x).toFixed(2),
-            +(CY + y * SIN_E - z * COS_E).toFixed(2)
-        ];
+    // Normalize angle to [-180, 180] for readout
+    function normDeg(rad) {
+        let d = Math.round((rad / DEG) % 360);
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        return d;
+    }
+
+    // Build camera basis from yaw (azimuth) & pitch (elevation)
+    function makeCamera(yaw, pitch, centerYOffset = 0) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        // Camera view vector in world space (pointing from origin toward viewer)
+        const vx = sy * cp;
+        const vy = cy * cp;
+        const vz = sp;
+
+        // Light vector in world space (top-left-front directional)
+        const lx = -0.45, ly = 0.35, lz = 0.82;
+
+        function project(x, y, z) {
+            const x1 = x * cy - y * sy;
+            const y1 = x * sy + y * cy;
+            return [
+                +(CX + x1).toFixed(2),
+                +(CY + centerYOffset + y1 * sp - z * cp).toFixed(2)
+            ];
+        }
+
+        function depthOf(x, y, z) {
+            const y1 = x * sy + y * cy;
+            return y1 * cp + z * sp;
+        }
+
+        // Compute SVG 2D affine matrix for a flat plane at (ox, oy, oz) with local X=(1,0,0), Y=(0,1,0)
+        function planeMatrix(ox, oy, oz) {
+            const o = project(ox, oy, oz);
+            const ux = project(ox + 1, oy, oz);
+            const uy = project(ox, oy + 1, oz);
+            const a = (ux[0] - o[0]).toFixed(4);
+            const b = (ux[1] - o[1]).toFixed(4);
+            const c = (uy[0] - o[0]).toFixed(4);
+            const d = (uy[1] - o[1]).toFixed(4);
+            return `matrix(${a},${b},${c},${d},${o[0]},${o[1]})`;
+        }
+
+        // Bottom-plane matrix (flipped X so underside text reads properly from below)
+        function bottomPlaneMatrix(ox, oy, oz) {
+            const o = project(ox, oy, oz);
+            const ux = project(ox - 1, oy, oz);
+            const uy = project(ox, oy + 1, oz);
+            const a = (ux[0] - o[0]).toFixed(4);
+            const b = (ux[1] - o[1]).toFixed(4);
+            const c = (uy[0] - o[0]).toFixed(4);
+            const d = (uy[1] - o[1]).toFixed(4);
+            return `matrix(${a},${b},${c},${d},${o[0]},${o[1]})`;
+        }
+
+        function shadeFromNormal(nx, ny, nz) {
+            const dot = nx * lx + ny * ly + nz * lz;
+            if (dot > 0.42) return 3;
+            if (dot > 0.02) return 2;
+            if (dot > -0.42) return 1;
+            return 0;
+        }
+
+        return { yaw, pitch, cy, sy, cp, sp, vx, vy, vz, project, depthOf, planeMatrix, bottomPlaneMatrix, shadeFromNormal };
     }
 
     function ptsToPath(pts, close = true) {
@@ -30,21 +87,18 @@
         return close ? d + 'Z' : d;
     }
 
-    // Generate circle points in XY plane at height z
-    function circlePts(r, z, steps = 72, cx = 0, cy = 0) {
+    function circleXY(r, steps = 56, cx = 0, cy = 0) {
         const out = [];
         for (let i = 0; i < steps; i++) {
             const a = (i / steps) * Math.PI * 2;
-            out.push(proj(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z));
+            out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, Math.cos(a), Math.sin(a)]);
         }
         return out;
     }
 
-    // Generate rotated ellipse points in XY plane at height z
-    function ellipsePts(rx, ry, rotDeg, z, steps = 72, cx = 0, cy = 0) {
-        const rad = (rotDeg * Math.PI) / 180;
-        const c = Math.cos(rad);
-        const s = Math.sin(rad);
+    function ellipseXY(rx, ry, rotDeg, steps = 52, cx = 0, cy = 0) {
+        const rad = rotDeg * DEG;
+        const c = Math.cos(rad), s = Math.sin(rad);
         const out = [];
         for (let i = 0; i < steps; i++) {
             const a = (i / steps) * Math.PI * 2;
@@ -52,155 +106,18 @@
             const ly = Math.sin(a) * ry;
             const x = cx + lx * c - ly * s;
             const y = cy + lx * s + ly * c;
-            out.push(proj(x, y, z));
+            // Outward normal approx
+            const nxl = Math.cos(a) / rx;
+            const nyl = Math.sin(a) / ry;
+            const nx0 = nxl * c - nyl * s;
+            const ny0 = nxl * s + nyl * c;
+            const nl = Math.hypot(nx0, ny0) || 1;
+            out.push([x, y, nx0 / nl, ny0 / nl]);
         }
         return out;
     }
 
-    // Build a 3D cylindrical slab (disc) with 4-tone shaded front side wall + top face
-    function buildDiscSolid(r, z0, z1, opts = {}) {
-        const steps = opts.steps || 72;
-        const cx = opts.cx || 0;
-        const cy = opts.cy || 0;
-        const topClass = opts.topClass || 'anat-top';
-        const strokeClass = opts.strokeClass || 'anat-edge';
-        const shadePrefix = opts.shadePrefix || 'anat-shade';
-
-        let html = '';
-
-        // Front side wall spans angle 0..PI (y >= 0, facing viewer)
-        const half = Math.floor(steps / 2);
-        for (let i = 0; i < half; i++) {
-            const a0 = (i / half) * Math.PI;
-            const a1 = ((i + 1) / half) * Math.PI;
-            const am = (a0 + a1) * 0.5;
-            // 4-tone shading based on facing angle (light from top-left)
-            const light = Math.cos(am - Math.PI * 0.72);
-            let shade = 1;
-            if (light > 0.45) shade = 3;
-            else if (light > 0.0) shade = 2;
-            else if (light > -0.45) shade = 1;
-            else shade = 0;
-
-            const p00 = proj(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, z0);
-            const p10 = proj(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, z0);
-            const p11 = proj(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, z1);
-            const p01 = proj(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, z1);
-            html += `<path class="${shadePrefix}" data-shade="${shade}" d="${ptsToPath([p00, p10, p11, p01])}"/>`;
-        }
-
-        // Bottom front rim outline
-        const botArc = [];
-        for (let i = 0; i <= half; i++) {
-            const a = (i / half) * Math.PI;
-            botArc.push(proj(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z0));
-        }
-        html += `<path class="${strokeClass}" d="${ptsToPath(botArc, false)}"/>`;
-
-        // Side silhouette verticals at a=0 and a=PI
-        const l0 = proj(cx - r, cy, z0);
-        const l1 = proj(cx - r, cy, z1);
-        const r0 = proj(cx + r, cy, z0);
-        const r1 = proj(cx + r, cy, z1);
-        html += `<path class="${strokeClass}" d="M${l0[0]},${l0[1]}L${l1[0]},${l1[1]}M${r0[0]},${r0[1]}L${r1[0]},${r1[1]}"/>`;
-
-        // Top face
-        const topPts = circlePts(r, z1, steps, cx, cy);
-        html += `<path class="${topClass}" d="${ptsToPath(topPts)}"/>`;
-        html += `<path class="${strokeClass}" d="${ptsToPath(topPts)}"/>`;
-
-        return html;
-    }
-
-    // Build an isometric ring (annulus) on top face at height z with optional extrusion thickness
-    function buildRingRelief(rOuter, rInner, z0, z1, opts = {}) {
-        const steps = opts.steps || 72;
-        const fillClass = opts.fillClass || 'anat-ink-fill';
-        const sideClass = opts.sideClass || 'anat-ink-side';
-        const edgeClass = opts.edgeClass || 'anat-ink-edge';
-
-        let html = '';
-
-        // Outer front wall (if z1 > z0)
-        if (z1 > z0) {
-            const half = Math.floor(steps / 2);
-            const wall = [];
-            for (let i = 0; i <= half; i++) {
-                const a = (i / half) * Math.PI;
-                wall.push(proj(Math.cos(a) * rOuter, Math.sin(a) * rOuter, z0));
-            }
-            for (let i = half; i >= 0; i--) {
-                const a = (i / half) * Math.PI;
-                wall.push(proj(Math.cos(a) * rOuter, Math.sin(a) * rOuter, z1));
-            }
-            html += `<path class="${sideClass}" d="${ptsToPath(wall)}"/>`;
-        }
-
-        // Top annulus using evenodd fill-rule
-        const outerPts = circlePts(rOuter, z1, steps);
-        const innerPts = circlePts(rInner, z1, steps);
-        const d = ptsToPath(outerPts) + ' ' + ptsToPath(innerPts);
-        html += `<path class="${fillClass}" fill-rule="evenodd" d="${d}"/>`;
-        if (edgeClass) {
-            html += `<path class="${edgeClass}" d="${ptsToPath(outerPts)}"/>`;
-        }
-        return html;
-    }
-
-    // Build an elliptical orbital band in 3D relief
-    function buildOrbitRelief(rx, ry, rotDeg, thickness, z0, z1, cx = 0, cy = -18) {
-        const outerBot = ellipsePts(rx + thickness, ry + thickness, rotDeg, z0, 64, cx, cy);
-        const innerBot = ellipsePts(rx - thickness, ry - thickness, rotDeg, z0, 64, cx, cy);
-        const outerTop = ellipsePts(rx + thickness, ry + thickness, rotDeg, z1, 64, cx, cy);
-        const innerTop = ellipsePts(rx - thickness, ry - thickness, rotDeg, z1, 64, cx, cy);
-
-        return `
-            <path class="anat-ink-side" fill-rule="evenodd" d="${ptsToPath(outerBot)} ${ptsToPath(innerBot)}"/>
-            <path class="anat-ink-fill" fill-rule="evenodd" d="${ptsToPath(outerTop)} ${ptsToPath(innerTop)}"/>
-        `;
-    }
-
-    // Build a shaded 3D electron sphere at (cx, cy, z)
-    function buildSphere(cx, cy, z, r) {
-        const [px, py] = proj(cx, cy, z);
-        const [hx, hy] = proj(cx - r * 0.28, cy - r * 0.25, z + r * 0.35);
-        return `
-            <circle class="anat-sphere-body" cx="${px}" cy="${py}" r="${r}"/>
-            <circle class="anat-sphere-rim" cx="${px}" cy="${py}" r="${r}"/>
-            <circle class="anat-sphere-hi" cx="${hx}" cy="${hy}" r="${(r * 0.28).toFixed(2)}"/>
-        `;
-    }
-
-    // Build a 3D extruded rounded strip along a 2D centerline polyline in XY plane
-    function buildExtrudedRibbon(pointsXY, halfWidth, z0, z1, fillClass, sideClass) {
-        const n = pointsXY.length;
-        const left = [];
-        const right = [];
-        for (let i = 0; i < n; i++) {
-            const prev = pointsXY[Math.max(0, i - 1)];
-            const next = pointsXY[Math.min(n - 1, i + 1)];
-            const dx = next[0] - prev[0];
-            const dy = next[1] - prev[1];
-            const len = Math.hypot(dx, dy) || 1;
-            const nx = -dy / len;
-            const ny = dx / len;
-            const w = typeof halfWidth === 'function' ? halfWidth(i / (n - 1)) : halfWidth;
-            left.push([pointsXY[i][0] + nx * w, pointsXY[i][1] + ny * w]);
-            right.push([pointsXY[i][0] - nx * w, pointsXY[i][1] - ny * w]);
-        }
-
-        const outlineXY = [...left, ...right.reverse()];
-        const botPts = outlineXY.map(([x, y]) => proj(x, y, z0));
-        const topPts = outlineXY.map(([x, y]) => proj(x, y, z1));
-
-        return `
-            <path class="${sideClass}" d="${ptsToPath(botPts)}"/>
-            <path class="${fillClass}" d="${ptsToPath(topPts)}"/>
-        `;
-    }
-
-    // Sample a smooth cubic bezier curve in XY plane
-    function sampleBezierChain(segments, perSeg = 12) {
+    function sampleBezierChain(segments, perSeg = 10) {
         const pts = [];
         for (let s = 0; s < segments.length; s++) {
             const [p0, p1, p2, p3] = segments[s];
@@ -216,119 +133,272 @@
         return pts;
     }
 
-    // Build all 4 interactive emblem assemblies as SVG strings
-    function buildEmblemAssemblies() {
-        // --- ASSEMBLY 0: Bingkai Lingkaran & Warna Hitam (Base Medallion) ---
-        const pinAngles = [0, 90, 180, 270];
-        let pinsHtml = '';
-        for (const deg of pinAngles) {
-            const rad = (deg * Math.PI) / 180;
-            const [px, py] = proj(Math.cos(rad) * 141, Math.sin(rad) * 141, 14.5);
-            pinsHtml += `<circle class="anat-screw" cx="${px}" cy="${py}" r="1.7"/>`;
+    function buildRibbonOutlineXY(pointsXY, halfWidth) {
+        const n = pointsXY.length;
+        const left = [];
+        const right = [];
+        for (let i = 0; i < n; i++) {
+            const prev = pointsXY[Math.max(0, i - 1)];
+            const next = pointsXY[Math.min(n - 1, i + 1)];
+            const dx = next[0] - prev[0];
+            const dy = next[1] - prev[1];
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            const w = typeof halfWidth === 'function' ? halfWidth(i / (n - 1)) : halfWidth;
+            left.push([pointsXY[i][0] + nx * w, pointsXY[i][1] + ny * w]);
+            right.push([pointsXY[i][0] - nx * w, pointsXY[i][1] - ny * w]);
         }
-
-        // Isometric text matrix on top face at z = 15
-        const [txIptek, tyIptek] = proj(0, 68, 15.2);
-        const baseMedallionSvg = `
-            ${buildDiscSolid(154, 0, 12, { steps: 80 })}
-            ${buildRingRelief(148, 138, 12, 15, { steps: 80 })}
-            ${buildRingRelief(131, 126.5, 12, 14.5, { steps: 80 })}
-            ${pinsHtml}
-            <g transform="translate(${txIptek}, ${tyIptek}) scale(1, ${SIN_E.toFixed(4)})">
-                <text class="anat-logo-iptek" x="0" y="0" text-anchor="middle" dominant-baseline="central">IPTEK</text>
-            </g>
-        `;
-
-        // --- ASSEMBLY 1: Simbol Atom (3 Orbits + 2 Electron Nodes) ---
-        const orbitCenterY = -28;
-        const atomSvg = `
-            ${buildOrbitRelief(86, 31, 0, 2.3, 15, 20, 0, orbitCenterY)}
-            ${buildOrbitRelief(82, 30, 56, 2.3, 15, 20, 0, orbitCenterY)}
-            ${buildOrbitRelief(82, 30, -56, 2.3, 15, 20, 0, orbitCenterY)}
-            ${buildSphere(-22, orbitCenterY - 12, 23, 8.2)}
-            ${buildSphere(21, orbitCenterY + 18, 23, 8.2)}
-        `;
-
-        // --- ASSEMBLY 2: Warna Merah (Tongkat Merah + Tipografi "STIKES SEMARANG") ---
-        const staffPts = [
-            [0, -108],
-            [0, 32]
-        ];
-        // Metallic silver needle tip at top of staff
-        const tipPts = [
-            [0, -124],
-            [0, -106]
-        ];
-        // Collar ring on staff
-        const collarPts = [
-            [-7.5, -62],
-            [7.5, -62]
-        ];
-        const [txStikes, tyStikes] = proj(0, 96, 21.5);
-        const redLayerSvg = `
-            ${buildExtrudedRibbon(tipPts, 1.8, 16, 21, 'anat-steel-fill', 'anat-steel-side')}
-            ${buildExtrudedRibbon(staffPts, 4.4, 16, 23, 'anat-red-fill', 'anat-red-side')}
-            ${buildExtrudedRibbon(collarPts, 2.4, 17, 24.5, 'anat-steel-fill', 'anat-steel-side')}
-            <g transform="translate(${txStikes}, ${tyStikes}) scale(1, ${SIN_E.toFixed(4)})">
-                <text class="anat-logo-stikes" x="0" y="0" text-anchor="middle" dominant-baseline="central">STIKES SEMARANG</text>
-            </g>
-        `;
-
-        // --- ASSEMBLY 3: Ular Asclepius (Coiled Black Serpent) ---
-        const serpentCenterline = sampleBezierChain([
-            // Head near top-left curving right over the staff
-            [[-14, -106], [-18, -114], [-4, -116], [2, -105]],
-            // Upper coil swinging right
-            [[2, -105], [16, -92], [22, -74], [10, -58]],
-            // Mid-upper crossing left
-            [[10, -58], [-4, -44], [-22, -32], [-18, -14]],
-            // Mid-lower swinging right
-            [[-18, -14], [-14, 2], [18, 8], [14, 22]],
-            // Tail tapering down-left
-            [[14, 22], [10, 32], [-4, 34], [-12, 38]]
-        ], 14);
-
-        const [headX, headY] = proj(-13, -108, 28);
-        const [eyeX, eyeY] = proj(-14.5, -109.5, 29.2);
-        const serpentSvg = `
-            ${buildExtrudedRibbon(
-                serpentCenterline,
-                (t) => {
-                    if (t < 0.08) return 5.8;
-                    if (t > 0.85) return 4.8 * (1 - (t - 0.85) / 0.15) + 1.2;
-                    return 4.9;
-                },
-                21,
-                28.5,
-                'anat-ink-fill',
-                'anat-ink-side'
-            )}
-            <circle class="anat-ink-fill" cx="${headX}" cy="${headY}" r="5.2"/>
-            <circle class="anat-eye-dot" cx="${eyeX}" cy="${eyeY}" r="1.2"/>
-        `;
-
-        return [
-            { id: 'hitam', svg: baseMedallionSvg, explodeZ: 0, orderIndex: 0 },
-            { id: 'atom', svg: atomSvg, explodeZ: 58, orderIndex: 1 },
-            { id: 'merah', svg: redLayerSvg, explodeZ: 112, orderIndex: 2 },
-            { id: 'asclepius', svg: serpentSvg, explodeZ: 164, orderIndex: 3 }
-        ];
+        return [...left, ...right.reverse()];
     }
 
-    // Build dashed vertical construction guide lines that appear when exploded
-    function buildAlignmentGuides() {
-        const anchors = [
-            [0, -28],      // center axis
-            [-141, 0],     // west pin
-            [141, 0],      // east pin
-            [0, 141]       // south pin
+    // Precompute static 3D geometry profiles once
+    const GEO = (function () {
+        const baseOuter = circleXY(150, 60);
+        const ring1Outer = circleXY(144, 56);
+        const ring1Inner = circleXY(134, 56);
+        const ring2Outer = circleXY(127, 56);
+        const ring2Inner = circleXY(122.5, 56);
+        const backRecessOuter = circleXY(134, 48);
+        const backRecessInner = circleXY(118, 48);
+
+        const orbitCenterY = -26;
+        const orbits = [
+            { outer: ellipseXY(86, 31, 0, 52, 0, orbitCenterY), inner: ellipseXY(81, 26, 0, 52, 0, orbitCenterY) },
+            { outer: ellipseXY(82, 30, 56, 52, 0, orbitCenterY), inner: ellipseXY(77, 25, 56, 52, 0, orbitCenterY) },
+            { outer: ellipseXY(82, 30, -56, 52, 0, orbitCenterY), inner: ellipseXY(77, 25, -56, 52, 0, orbitCenterY) }
         ];
-        return anchors.map(([x, y], idx) => {
-            const pBot = proj(x, y, 14);
-            const maxZ = idx === 0 ? 192 : 68;
-            const pTop = proj(x, y, maxZ);
-            return `<line class="anat-guide-line" data-guide="${idx}" x1="${pBot[0]}" y1="${pBot[1]}" x2="${pTop[0]}" y2="${pTop[1]}"/>`;
-        }).join('');
+
+        const tipOutline = buildRibbonOutlineXY([[0, -122], [0, -104]], 1.8);
+        const staffOutline = buildRibbonOutlineXY([[0, -106], [0, 32]], 4.4);
+        const collarOutline = buildRibbonOutlineXY([[-7.5, -60], [7.5, -60]], 2.4);
+
+        const serpentCenter = sampleBezierChain([
+            [[-14, -104], [-18, -112], [-4, -114], [2, -103]],
+            [[2, -103], [16, -90], [22, -72], [10, -56]],
+            [[10, -56], [-4, -42], [-22, -30], [-18, -12]],
+            [[-18, -12], [-14, 4], [18, 10], [14, 24]],
+            [[14, 24], [10, 34], [-4, 36], [-12, 40]]
+        ], 10);
+        const serpentOutline = buildRibbonOutlineXY(serpentCenter, (t) => {
+            if (t < 0.08) return 5.8;
+            if (t > 0.85) return 4.8 * (1 - (t - 0.85) / 0.15) + 1.2;
+            return 4.9;
+        });
+
+        return {
+            baseOuter, ring1Outer, ring1Inner, ring2Outer, ring2Inner,
+            backRecessOuter, backRecessInner,
+            orbits, orbitCenterY,
+            tipOutline, staffOutline, collarOutline,
+            serpentOutline
+        };
+    })();
+
+    // Render a 3D cylindrical solid (disc) from ANY camera angle
+    function renderDisc(cam, ring, z0, z1, opts = {}) {
+        const n = ring.length;
+        const seeingTop = cam.vz >= 0;
+        const topClass = opts.topClass || 'anat-top';
+        const botClass = opts.botClass || 'anat-bot';
+        const edgeClass = opts.edgeClass || 'anat-edge';
+        const shadePrefix = opts.shadePrefix || 'anat-shade';
+
+        let sideHtml = '';
+        for (let i = 0; i < n; i++) {
+            const a = ring[i];
+            const b = ring[(i + 1) % n];
+            const mx = (a[2] + b[2]) * 0.5;
+            const my = (a[3] + b[3]) * 0.5;
+            // Back-face cull side quad using outward normal dot camera view vector
+            if (mx * cam.vx + my * cam.vy <= -0.02) continue;
+            const shade = cam.shadeFromNormal(mx, my, 0);
+            const p00 = cam.project(a[0], a[1], z0);
+            const p10 = cam.project(b[0], b[1], z0);
+            const p11 = cam.project(b[0], b[1], z1);
+            const p01 = cam.project(a[0], a[1], z1);
+            sideHtml += `<path class="${shadePrefix}" data-shade="${shade}" d="${ptsToPath([p00, p10, p11, p01])}"/>`;
+        }
+
+        const topPts = ring.map(([x, y]) => cam.project(x, y, z1));
+        const botPts = ring.map(([x, y]) => cam.project(x, y, z0));
+
+        if (seeingTop) {
+            return `
+                <path class="${botClass}" d="${ptsToPath(botPts)}"/>
+                ${sideHtml}
+                <path class="${edgeClass}" d="${ptsToPath(botPts)}"/>
+                <path class="${topClass}" d="${ptsToPath(topPts)}"/>
+                <path class="${edgeClass}" d="${ptsToPath(topPts)}"/>
+            `;
+        } else {
+            return `
+                <path class="${topClass}" d="${ptsToPath(topPts)}"/>
+                ${sideHtml}
+                <path class="${edgeClass}" d="${ptsToPath(topPts)}"/>
+                <path class="${botClass}" d="${ptsToPath(botPts)}"/>
+                <path class="${edgeClass}" d="${ptsToPath(botPts)}"/>
+            `;
+        }
+    }
+
+    // Render an extruded annulus (ring or elliptical orbit) from ANY camera angle
+    function renderAnnulus(cam, outer, inner, z0, z1, fillClass, sideClass) {
+        const n = outer.length;
+        const seeingTop = cam.vz >= 0;
+        let sideHtml = '';
+
+        // Outer side wall (front-facing quads only)
+        for (let i = 0; i < n; i++) {
+            const a = outer[i];
+            const b = outer[(i + 1) % n];
+            const mx = (a[2] + b[2]) * 0.5;
+            const my = (a[3] + b[3]) * 0.5;
+            if (mx * cam.vx + my * cam.vy <= -0.05) continue;
+            const p00 = cam.project(a[0], a[1], z0);
+            const p10 = cam.project(b[0], b[1], z0);
+            const p11 = cam.project(b[0], b[1], z1);
+            const p01 = cam.project(a[0], a[1], z1);
+            sideHtml += `<path class="${sideClass}" d="${ptsToPath([p00, p10, p11, p01])}"/>`;
+        }
+
+        const zCap = seeingTop ? z1 : z0;
+        const outerCap = outer.map(([x, y]) => cam.project(x, y, zCap));
+        const innerCap = inner.map(([x, y]) => cam.project(x, y, zCap));
+
+        return `
+            ${sideHtml}
+            <path class="${fillClass}" fill-rule="evenodd" d="${ptsToPath(outerCap)} ${ptsToPath(innerCap)}"/>
+        `;
+    }
+
+    // Render an extruded arbitrary 2D polygon from ANY camera angle
+    function renderExtrudedPoly(cam, outlineXY, z0, z1, fillClass, sideClass) {
+        const n = outlineXY.length;
+        const seeingTop = cam.vz >= 0;
+        let sideHtml = '';
+
+        // Draw side walls
+        for (let i = 0; i < n; i++) {
+            const a = outlineXY[i];
+            const b = outlineXY[(i + 1) % n];
+            const dx = b[0] - a[0];
+            const dy = b[1] - a[1];
+            const len = Math.hypot(dx, dy);
+            if (len < 0.01) continue;
+            // Outward normal for CW/CCW check: draw both sides lightly or cull
+            const p00 = cam.project(a[0], a[1], z0);
+            const p10 = cam.project(b[0], b[1], z0);
+            const p11 = cam.project(b[0], b[1], z1);
+            const p01 = cam.project(a[0], a[1], z1);
+            sideHtml += `<path class="${sideClass}" d="${ptsToPath([p00, p10, p11, p01])}"/>`;
+        }
+
+        const zCap = seeingTop ? z1 : z0;
+        const capPts = outlineXY.map(([x, y]) => cam.project(x, y, zCap));
+
+        return `
+            ${sideHtml}
+            <path class="${fillClass}" d="${ptsToPath(capPts)}"/>
+        `;
+    }
+
+    function renderSphere(cam, x, y, z, r) {
+        const [px, py] = cam.project(x, y, z);
+        const [hx, hy] = cam.project(x - r * 0.25, y - r * 0.2, z + r * 0.35);
+        return `
+            <circle class="anat-sphere-body" cx="${px}" cy="${py}" r="${r}"/>
+            <circle class="anat-sphere-rim" cx="${px}" cy="${py}" r="${r}"/>
+            <circle class="anat-sphere-hi" cx="${hx}" cy="${hy}" r="${(r * 0.28).toFixed(2)}"/>
+        `;
+    }
+
+    // Render each assembly at its current world Z offset
+    function renderAssemblySVG(cam, id, zOff) {
+        const seeingTop = cam.vz >= 0;
+
+        if (id === 'hitam') {
+            let html = renderDisc(cam, GEO.baseOuter, zOff, zOff + 12);
+
+            if (seeingTop) {
+                html += renderAnnulus(cam, GEO.ring1Outer, GEO.ring1Inner, zOff + 12, zOff + 15.5, 'anat-ink-fill', 'anat-ink-side');
+                html += renderAnnulus(cam, GEO.ring2Outer, GEO.ring2Inner, zOff + 12, zOff + 14.5, 'anat-ink-fill', 'anat-ink-side');
+
+                // 4 cardinal micro alignment pins on top face
+                for (const deg of [0, 90, 180, 270]) {
+                    const rad = deg * DEG;
+                    const [px, py] = cam.project(Math.cos(rad) * 138, Math.sin(rad) * 138, zOff + 15.6);
+                    html += `<circle class="anat-screw" cx="${px}" cy="${py}" r="1.7"/>`;
+                }
+
+                // "IPTEK" text projected in true 3D top plane
+                if (cam.vz > 0.08) {
+                    const m = cam.planeMatrix(0, 66, zOff + 15.2);
+                    html += `<g transform="${m}"><text class="anat-logo-iptek" x="0" y="0" text-anchor="middle" dominant-baseline="central">IPTEK</text></g>`;
+                }
+            } else {
+                // Machined underside detail when user orbits BELOW!
+                const rOut = GEO.backRecessOuter.map(([x, y]) => cam.project(x, y, zOff - 0.3));
+                const rIn = GEO.backRecessInner.map(([x, y]) => cam.project(x, y, zOff - 0.3));
+                html += `<path class="anat-back-recess" fill-rule="evenodd" d="${ptsToPath(rOut)} ${ptsToPath(rIn)}"/>`;
+                for (const deg of [45, 135, 225, 315]) {
+                    const rad = deg * DEG;
+                    const [px, py] = cam.project(Math.cos(rad) * 126, Math.sin(rad) * 126, zOff - 0.4);
+                    html += `<circle class="anat-screw" cx="${px}" cy="${py}" r="2.1"/>`;
+                }
+                if (cam.vz < -0.08) {
+                    const mb = cam.bottomPlaneMatrix(0, 0, zOff - 0.5);
+                    html += `<g transform="${mb}">
+                        <text class="anat-back-stamp" x="0" y="-8" text-anchor="middle" dominant-baseline="central">UKM IPTEK · STIKES SEMARANG</text>
+                        <text class="anat-back-sub" x="0" y="12" text-anchor="middle" dominant-baseline="central">EST. 2019 · MEDALLION BASE</text>
+                    </g>`;
+                }
+            }
+            return html;
+        }
+
+        if (id === 'atom') {
+            let html = '';
+            for (const orb of GEO.orbits) {
+                html += renderAnnulus(cam, orb.outer, orb.inner, zOff + 15, zOff + 20.5, 'anat-ink-fill', 'anat-ink-side');
+            }
+            // Depth-sort the 2 electron spheres
+            const spheres = [
+                { x: -22, y: GEO.orbitCenterY - 12, z: zOff + 22.5, r: 8.2 },
+                { x: 21, y: GEO.orbitCenterY + 18, z: zOff + 22.5, r: 8.2 }
+            ].sort((a, b) => cam.depthOf(a.x, a.y, a.z) - cam.depthOf(b.x, b.y, b.z));
+
+            for (const s of spheres) {
+                html += renderSphere(cam, s.x, s.y, s.z, s.r);
+            }
+            return html;
+        }
+
+        if (id === 'merah') {
+            let html = '';
+            html += renderExtrudedPoly(cam, GEO.tipOutline, zOff + 16, zOff + 21, 'anat-steel-fill', 'anat-steel-side');
+            html += renderExtrudedPoly(cam, GEO.staffOutline, zOff + 16, zOff + 23.5, 'anat-red-fill', 'anat-red-side');
+            html += renderExtrudedPoly(cam, GEO.collarOutline, zOff + 17, zOff + 24.8, 'anat-steel-fill', 'anat-steel-side');
+
+            if (cam.vz > 0.08) {
+                const m = cam.planeMatrix(0, 94, zOff + 21.5);
+                html += `<g transform="${m}"><text class="anat-logo-stikes" x="0" y="0" text-anchor="middle" dominant-baseline="central">STIKES SEMARANG</text></g>`;
+            }
+            return html;
+        }
+
+        if (id === 'asclepius') {
+            let html = renderExtrudedPoly(cam, GEO.serpentOutline, zOff + 21, zOff + 28.5, 'anat-ink-fill', 'anat-ink-side');
+            const [hx, hy] = cam.project(-13, -106, zOff + 28);
+            const [ex, ey] = cam.project(-14.5, -107.5, zOff + 29.2);
+            html += `<circle class="anat-ink-fill" cx="${hx}" cy="${hy}" r="5.2"/>`;
+            if (cam.vz >= -0.1) {
+                html += `<circle class="anat-eye-dot" cx="${ex}" cy="${ey}" r="1.2"/>`;
+            }
+            return html;
+        }
+
+        return '';
     }
 
     // Metadata for each of the 4 official AD/ART parts (bilingual ID / EN)
@@ -420,40 +490,59 @@
     function getUiCopy() {
         const isEn = typeof window.getCurrentLang === 'function' && window.getCurrentLang() === 'EN';
         return isEn ? {
-            fig: 'Fig 01',
-            title: 'EMBLEM ANATOMY · UKM IPTEK',
-            hint: 'CLICK PART TO INSPECT · SPACE TO EXPLODE',
-            btnExplode: 'Explode Parts',
-            btnAssemble: 'Assemble Emblem',
-            sliderLabel: 'Disassembly',
-            assembledStatus: 'ASSEMBLED',
-            explodedStatus: 'EXPLODED',
-            selectPromptTitle: 'Interactive Emblem Anatomy',
-            selectPromptDesc: 'Click any component on the emblem or press "Explode Parts" to disassemble its layers and inspect each symbol\'s meaning.',
-            nextPart: 'Next component',
-            resetView: 'Reset'
+            eyebrow: 'UKM IPTEK · STIKES SEMARANG',
+            titleLine1: 'SYMBOL',
+            titleLine2: 'MEANING',
+            btnExplode: 'Explode',
+            btnAssemble: 'Assemble',
+            views: [
+                { id: 'iso', label: 'Iso', yaw: 0, pitch: 34 },
+                { id: 'side', label: 'Side', yaw: 90, pitch: 8 },
+                { id: 'top', label: 'Top', yaw: 0, pitch: 84 },
+                { id: 'bottom', label: 'Bottom', yaw: 0, pitch: -54 }
+            ]
         } : {
-            fig: 'Fig 01',
-            title: 'ANATOMI LAMBANG · UKM IPTEK',
-            hint: 'KLIK BAGIAN UNTUK PENJELASAN · SPASI UNTUK BONGKAR',
-            btnExplode: 'Bongkar Bagian',
-            btnAssemble: 'Rakit Kembali',
-            sliderLabel: 'Pembongkaran',
-            assembledStatus: 'TERAKIT',
-            explodedStatus: 'TERBONGKAR',
-            selectPromptTitle: 'Anatomi Interaktif Lambang',
-            selectPromptDesc: 'Tekan langsung bagian pada lambang atau klik tombol "Bongkar Bagian" untuk memisahkan setiap lapisan dan membaca maknanya.',
-            nextPart: 'Bagian berikutnya',
-            resetView: 'Reset'
+            eyebrow: 'UKM IPTEK · STIKES SEMARANG',
+            titleLine1: 'ARTI',
+            titleLine2: 'LAMBANG',
+            btnExplode: 'Bongkar',
+            btnAssemble: 'Rakit',
+            views: [
+                { id: 'iso', label: 'Iso', yaw: 0, pitch: 34 },
+                { id: 'side', label: 'Samping', yaw: 90, pitch: 8 },
+                { id: 'top', label: 'Atas', yaw: 0, pitch: 84 },
+                { id: 'bottom', label: 'Bawah', yaw: 0, pitch: -54 }
+            ]
         };
     }
 
+    const ASSEMBLIES = [
+        { id: 'hitam', explodeZ: 0 },
+        { id: 'atom', explodeZ: 54 },
+        { id: 'merah', explodeZ: 106 },
+        { id: 'asclepius', explodeZ: 156 }
+    ];
+
     let state = {
         initialized: false,
-        targetExplode: 0,     // 0..1
+        targetExplode: 0,
         manualScrub: false,
-        selectedId: null,     // 'hitam' | 'atom' | 'merah' | 'asclepius' | null
+        selectedId: null,
         hoveredId: null,
+        activePreset: 'iso',
+        // Camera angles (radians)
+        yaw: 0,
+        pitch: 34 * DEG,
+        targetYaw: 0,
+        targetPitch: 34 * DEG,
+        // Drag tracking
+        dragging: false,
+        dragMoved: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragStartYaw: 0,
+        dragStartPitch: 0,
+        // Per-assembly springs
         springs: [
             { pos: 0, vel: 0, lift: 0, liftVel: 0 },
             { pos: 0, vel: 0, lift: 0, liftVel: 0 },
@@ -462,118 +551,270 @@
         ],
         staggerStart: 0,
         lastTime: 0,
-        rafId: null,
-        assemblies: []
+        rafId: null
     };
 
     function initLambangAnatomy() {
         const root = document.getElementById('lambangAnatomyRoot');
         if (!root) return;
 
-        state.assemblies = buildEmblemAssemblies();
         renderAnatomyShell(root);
         bindAnatomyEvents(root);
+        render3DFrame(root);
         updateInspectorUI(root);
         updateReadout(root);
 
         if (!state.initialized) {
             state.initialized = true;
             state.lastTime = performance.now();
-            startSpringLoop(root);
         }
     }
 
     function renderAnatomyShell(root) {
         const copy = getUiCopy();
-        const specs = getPartSpecs();
-        const haloPts = circlePts(156, -4, 72);
+        const isExploded = state.targetExplode >= 0.5;
 
-        const partsMarkup = state.assemblies.map((asm, idx) => {
-            const spec = specs[idx];
-            return `
-                <g class="anat-part"
-                   data-part-id="${asm.id}"
-                   data-part-idx="${idx}"
-                   tabindex="0"
-                   role="button"
-                   aria-label="${spec.code} ${spec.title}">
-                    ${asm.svg}
-                </g>
-            `;
-        }).join('');
-
-        const legendButtons = specs.map((spec) => `
+        const viewBtns = copy.views.map((v) => `
             <button type="button"
-                    class="anat-legend-btn ${state.selectedId === spec.id ? 'active' : ''}"
-                    data-select-part="${spec.id}">
-                <span class="anat-legend-code">${spec.code}</span>
-                <span class="anat-legend-dot" style="background:${spec.swatch};"></span>
-                <span class="anat-legend-name">${spec.shortLabel}</span>
+                    class="anat-view-link ${state.activePreset === v.id ? 'active' : ''}"
+                    data-view-preset="${v.id}"
+                    data-yaw="${v.yaw}"
+                    data-pitch="${v.pitch}">
+                ${v.label}
             </button>
         `).join('');
 
-        const isExploded = state.targetExplode >= 0.5;
-
         root.innerHTML = `
-            <div class="anat-wrapper">
-                <!-- Technical Framed Plate (Anatomy Style) -->
-                <div class="anat-plate" id="anatPlate">
-                    <div class="anat-plate-corners" aria-hidden="true">
-                        <span class="anat-corner" data-corner="fig">${copy.fig}</span>
-                        <span class="anat-corner" data-corner="title">${copy.title}</span>
-                        <span class="anat-corner" data-corner="hint">${copy.hint}</span>
-                        <span class="anat-corner" data-corner="readout" id="anatReadout"></span>
-                    </div>
+            <div class="anat-stage" id="anatPlate">
+                <!-- Graceful Minimalist Side Title (Matching Kabinet Panacea) -->
+                <header class="anat-side-title">
+                    <h1 class="anat-heading">
+                        <span>${copy.titleLine1}</span>
+                        <span>${copy.titleLine2}</span>
+                    </h1>
+                    <div class="anat-heading-rule" aria-hidden="true"></div>
+                </header>
 
-                    <svg class="anat-svg" viewBox="0 0 680 490" role="img" aria-label="Anatomi Interaktif Lambang UKM IPTEK STIKES Semarang">
-                        <g class="anat-halo-group">
-                            <path class="anat-halo" d="${ptsToPath(haloPts)}"/>
-                        </g>
-                        <g class="anat-guides" id="anatGuides" style="opacity: 0;">
-                            ${buildAlignmentGuides()}
-                        </g>
-                        <g class="anat-parts-layer" id="anatPartsLayer">
-                            ${partsMarkup}
-                        </g>
-                    </svg>
+                <!-- Borderless 360° 3D Isometric Emblem -->
+                <svg class="anat-svg" id="anatSvg" viewBox="0 0 680 500" role="img" aria-label="Anatomi Interaktif 360 Derajat Lambang UKM IPTEK STIKES Semarang">
+                    <g class="anat-halo-group" id="anatHaloGroup"></g>
+                    <g class="anat-guides" id="anatGuides"></g>
+                    <g class="anat-parts-layer" id="anatPartsLayer"></g>
+                </svg>
+
+                <!-- Hover / Click Info Veil (Hidden by default; appears smoothly like Kabinet Panacea) -->
+                <div class="anat-info-veil" id="anatInspector" aria-live="polite" aria-hidden="true">
+                    <h3 class="anat-info-title" id="anatInfoTitle"></h3>
+                    <p class="anat-info-desc" id="anatInfoDesc"></p>
                 </div>
 
-                <!-- Controls Bar -->
-                <div class="anat-controls">
-                    <button type="button" class="anat-toggle-btn ${isExploded ? 'is-exploded' : ''}" id="anatToggleExplode">
-                        <i class="fa-solid ${isExploded ? 'fa-compress' : 'fa-layer-group'}"></i>
+                <!-- Quiet Minimalist Bottom-Right Controls (Zero Box Slop) -->
+                <div class="anat-quiet-bar">
+                    <div class="anat-view-links" role="group" aria-label="Sudut Pandang">
+                        ${viewBtns}
+                    </div>
+                    <span class="anat-bar-sep" aria-hidden="true"></span>
+                    <button type="button" class="anat-action-link ${isExploded ? 'is-exploded' : ''}" id="anatToggleExplode">
                         <span id="anatToggleLabel">${isExploded ? copy.btnAssemble : copy.btnExplode}</span>
                     </button>
-
-                    <div class="anat-slider-group">
-                        <label for="anatExplodeSlider" class="anat-slider-label">${copy.sliderLabel}</label>
-                        <input type="range" id="anatExplodeSlider" class="anat-slider" min="0" max="100" value="${Math.round(state.targetExplode * 100)}" aria-label="${copy.sliderLabel}">
-                        <span class="anat-slider-val" id="anatSliderVal">${Math.round(state.targetExplode * 100)}%</span>
-                    </div>
                 </div>
-
-                <!-- Numbered Assembly Legend -->
-                <div class="anat-legend" id="anatLegend" role="group" aria-label="Daftar Komponen Lambang">
-                    ${legendButtons}
-                </div>
-
-                <!-- Live Explanation Inspector Panel -->
-                <div class="anat-inspector" id="anatInspector" aria-live="polite"></div>
             </div>
         `;
     }
 
+    // Draw the full 3D scene for current camera (yaw, pitch) & spring states
+    function render3DFrame(root) {
+        const partsLayer = root.querySelector('#anatPartsLayer');
+        const guidesLayer = root.querySelector('#anatGuides');
+        const haloLayer = root.querySelector('#anatHaloGroup');
+        if (!partsLayer) return;
+
+        // Calculate average explode to keep exploded stack centered vertically in viewBox
+        let avgPos = 0;
+        for (let i = 0; i < state.springs.length; i++) avgPos += state.springs[i].pos;
+        avgPos /= state.springs.length;
+
+        // Shift projection center slightly down when exploded so top & bottom stay nicely framed
+        const centerYOffset = avgPos * 70 * Math.cos(state.pitch);
+        const cam = makeCamera(state.yaw, state.pitch, centerYOffset);
+
+        // Ground halo (subtle ellipse underneath medallion)
+        if (haloLayer) {
+            const haloPts = GEO.baseOuter.map(([x, y]) => cam.project(x * 1.03, y * 1.03, -10));
+            const haloAlpha = Math.max(0.06, Math.abs(Math.sin(state.pitch)) * 0.24);
+            haloLayer.innerHTML = `<path class="anat-halo" style="opacity:${haloAlpha.toFixed(3)}" d="${ptsToPath(haloPts)}"/>`;
+        }
+
+        // Alignment guide lines (visible when exploded)
+        if (guidesLayer) {
+            if (avgPos > 0.02) {
+                const maxZ = state.springs[3].pos * ASSEMBLIES[3].explodeZ + 28;
+                const midZ = state.springs[1].pos * ASSEMBLIES[1].explodeZ + 18;
+                const anchors = [
+                    [0, -26, 12, maxZ],
+                    [-138, 0, 12, midZ],
+                    [138, 0, 12, midZ],
+                    [0, 138, 12, midZ]
+                ];
+                let gHtml = '';
+                for (const [x, y, zA, zB] of anchors) {
+                    const pA = cam.project(x, y, zA);
+                    const pB = cam.project(x, y, zB);
+                    gHtml += `<line class="anat-guide-line" x1="${pA[0]}" y1="${pA[1]}" x2="${pB[0]}" y2="${pB[1]}"/>`;
+                }
+                guidesLayer.style.opacity = Math.min(0.75, avgPos * 0.85).toFixed(3);
+                guidesLayer.innerHTML = gHtml;
+            } else {
+                guidesLayer.style.opacity = '0';
+                guidesLayer.innerHTML = '';
+            }
+        }
+
+        // Painter's order: draw bottom-to-top when viewing from above (vz >= 0), reverse when viewing from below (vz < 0)!
+        const indices = cam.vz >= 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
+        const specs = getPartSpecs();
+        const activeId = state.selectedId || state.hoveredId;
+
+        let html = '';
+        for (const idx of indices) {
+            const asm = ASSEMBLIES[idx];
+            const sp = state.springs[idx];
+            const spec = specs[idx];
+            const zOff = sp.pos * asm.explodeZ + sp.lift;
+
+            const isSelected = state.selectedId === asm.id;
+            const isHovered = state.hoveredId === asm.id;
+            const isDimmed = Boolean(activeId && activeId !== asm.id);
+            const cls = [
+                'anat-part',
+                isSelected ? 'is-selected' : '',
+                isHovered ? 'is-hovered' : '',
+                isDimmed ? 'is-dimmed' : ''
+            ].filter(Boolean).join(' ');
+
+            html += `<g class="${cls}" data-part-id="${asm.id}" data-part-idx="${idx}" tabindex="0" role="button" aria-label="${spec.code} ${spec.title}">
+                ${renderAssemblySVG(cam, asm.id, zOff)}
+            </g>`;
+        }
+
+        partsLayer.innerHTML = html;
+    }
+
     function bindAnatomyEvents(root) {
+        const plate = root.querySelector('#anatPlate');
+        const partsLayer = root.querySelector('#anatPartsLayer');
         const toggleBtn = root.querySelector('#anatToggleExplode');
         const slider = root.querySelector('#anatExplodeSlider');
-        const plate = root.querySelector('#anatPlate');
 
+        // Pointer drag to orbit 360° freely (mouse + touch)
+        if (plate) {
+            plate.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (e.target.closest('.anat-quiet-bar')) return;
+                state.dragging = true;
+                state.dragMoved = false;
+                state.dragStartX = e.clientX;
+                state.dragStartY = e.clientY;
+                state.dragStartYaw = state.targetYaw;
+                state.dragStartPitch = state.targetPitch;
+                plate.classList.add('is-dragging');
+                try { plate.setPointerCapture(e.pointerId); } catch (_) { }
+            });
+
+            plate.addEventListener('pointermove', (e) => {
+                if (!state.dragging) {
+                    // Hover detection on parts
+                    const partEl = e.target.closest('.anat-part');
+                    const nextHover = partEl ? partEl.getAttribute('data-part-id') : null;
+                    if (nextHover !== state.hoveredId) {
+                        state.hoveredId = nextHover;
+                        updateInspectorUI(root);
+                        updateReadout(root);
+                        ensureLoopRunning(root);
+                    }
+                    return;
+                }
+
+                const dx = e.clientX - state.dragStartX;
+                const dy = e.clientY - state.dragStartY;
+                if (Math.hypot(dx, dy) > 5) {
+                    state.dragMoved = true;
+                    state.activePreset = null;
+                    syncViewPresetUI(root);
+                }
+
+                // Horizontal drag -> full 360° yaw; Vertical drag -> pitch -85°..+85°
+                state.targetYaw = state.dragStartYaw - dx * 0.011;
+                const nextPitch = state.dragStartPitch + dy * 0.0095;
+                state.targetPitch = Math.max(-85 * DEG, Math.min(85 * DEG, nextPitch));
+                ensureLoopRunning(root);
+            });
+
+            const endDrag = (e) => {
+                if (!state.dragging) return;
+                state.dragging = false;
+                plate.classList.remove('is-dragging');
+                try { plate.releasePointerCapture(e.pointerId); } catch (_) { }
+
+                // Treat short tap/click without drag as part selection!
+                if (!state.dragMoved) {
+                    const hitEl = document.elementFromPoint(e.clientX, e.clientY);
+                    const partEl = hitEl ? hitEl.closest('.anat-part') : null;
+                    if (partEl) {
+                        selectPart(root, partEl.getAttribute('data-part-id'));
+                    } else if (state.selectedId) {
+                        state.selectedId = null;
+                        syncLegendUI(root);
+                        updateInspectorUI(root);
+                        updateReadout(root);
+                        ensureLoopRunning(root);
+                    }
+                }
+            };
+
+            plate.addEventListener('pointerup', endDrag);
+            plate.addEventListener('pointercancel', endDrag);
+            plate.addEventListener('pointerleave', () => {
+                if (!state.dragging && state.hoveredId) {
+                    state.hoveredId = null;
+                    updateInspectorUI(root);
+                    updateReadout(root);
+                    ensureLoopRunning(root);
+                }
+            });
+        }
+
+        // Viewpoint preset buttons
+        root.querySelectorAll('[data-view-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-view-preset');
+                const yawDeg = Number(btn.getAttribute('data-yaw'));
+                const pitchDeg = Number(btn.getAttribute('data-pitch'));
+                state.activePreset = id;
+
+                // Shortest angular path for yaw
+                const currentNorm = ((state.yaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const targetNorm = (((yawDeg * DEG) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                let delta = targetNorm - currentNorm;
+                if (delta > Math.PI) delta -= Math.PI * 2;
+                if (delta < -Math.PI) delta += Math.PI * 2;
+
+                state.targetYaw = state.yaw + delta;
+                state.targetPitch = pitchDeg * DEG;
+
+                syncViewPresetUI(root);
+                ensureLoopRunning(root);
+            });
+        });
+
+        // Toggle Explode / Assemble
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
                 toggleExplode(root);
             });
         }
 
+        // Continuous explode slider
         if (slider) {
             slider.addEventListener('input', (e) => {
                 const val = Number(e.target.value) / 100;
@@ -588,62 +829,14 @@
             });
         }
 
-        // Direct SVG part click / hover / keyboard
-        root.querySelectorAll('.anat-part').forEach((el) => {
-            const partId = el.getAttribute('data-part-id');
-
-            el.addEventListener('click', (e) => {
-                e.stopPropagation();
-                selectPart(root, partId);
-            });
-
-            el.addEventListener('mouseenter', () => {
-                state.hoveredId = partId;
-                applyPartHighlightClasses(root);
-                updateReadout(root);
-                ensureLoopRunning(root);
-            });
-
-            el.addEventListener('mouseleave', () => {
-                if (state.hoveredId === partId) {
-                    state.hoveredId = null;
-                    applyPartHighlightClasses(root);
-                    updateReadout(root);
-                    ensureLoopRunning(root);
-                }
-            });
-
-            el.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    selectPart(root, partId);
-                }
-            });
-        });
-
-        // Clicking empty plate clears selection
-        if (plate) {
-            plate.addEventListener('click', (e) => {
-                if (!e.target.closest('.anat-part')) {
-                    state.selectedId = null;
-                    applyPartHighlightClasses(root);
-                    updateInspectorUI(root);
-                    updateReadout(root);
-                    ensureLoopRunning(root);
-                }
-            });
-        }
-
         // Legend buttons
         root.querySelectorAll('[data-select-part]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const partId = btn.getAttribute('data-select-part');
-                selectPart(root, partId);
+                selectPart(root, btn.getAttribute('data-select-part'));
             });
         });
 
-        // Keyboard shortcuts when Arti Lambang tab is active
+        // Keyboard accessibility (orbit arrows, Space explode, 1-4 parts, R reset)
         if (!window._lambangAnatomyKeyBound) {
             window._lambangAnatomyKeyBound = true;
             document.addEventListener('keydown', (e) => {
@@ -661,12 +854,40 @@
                     toggleExplode(currentRoot);
                 } else if (['1', '2', '3', '4'].includes(e.key)) {
                     const idx = Number(e.key) - 1;
-                    if (state.assemblies[idx]) {
-                        selectPart(currentRoot, state.assemblies[idx].id);
-                    }
+                    if (ASSEMBLIES[idx]) selectPart(currentRoot, ASSEMBLIES[idx].id);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    state.activePreset = null;
+                    state.targetYaw -= 20 * DEG;
+                    syncViewPresetUI(currentRoot);
+                    ensureLoopRunning(currentRoot);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    state.activePreset = null;
+                    state.targetYaw += 20 * DEG;
+                    syncViewPresetUI(currentRoot);
+                    ensureLoopRunning(currentRoot);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    state.activePreset = null;
+                    state.targetPitch = Math.min(85 * DEG, state.targetPitch + 15 * DEG);
+                    syncViewPresetUI(currentRoot);
+                    ensureLoopRunning(currentRoot);
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    state.activePreset = null;
+                    state.targetPitch = Math.max(-85 * DEG, state.targetPitch - 15 * DEG);
+                    syncViewPresetUI(currentRoot);
+                    ensureLoopRunning(currentRoot);
+                } else if (e.key === 'r' || e.key === 'R') {
+                    state.activePreset = 'iso';
+                    state.targetYaw = 0;
+                    state.targetPitch = 34 * DEG;
+                    syncViewPresetUI(currentRoot);
+                    ensureLoopRunning(currentRoot);
                 } else if (e.key === 'Escape' && state.selectedId) {
                     state.selectedId = null;
-                    applyPartHighlightClasses(currentRoot);
+                    syncLegendUI(currentRoot);
                     updateInspectorUI(currentRoot);
                     updateReadout(currentRoot);
                     ensureLoopRunning(currentRoot);
@@ -686,17 +907,28 @@
 
     function selectPart(root, partId) {
         state.selectedId = (state.selectedId === partId) ? null : partId;
-        // If user clicks a part while fully assembled, gently open slightly or keep crisp lift
         if (state.selectedId && state.targetExplode === 0) {
             state.manualScrub = false;
             state.targetExplode = 0.65;
             state.staggerStart = performance.now();
             syncControlsUI(root);
         }
-        applyPartHighlightClasses(root);
+        syncLegendUI(root);
         updateInspectorUI(root);
         updateReadout(root);
         ensureLoopRunning(root);
+    }
+
+    function syncViewPresetUI(root) {
+        root.querySelectorAll('[data-view-preset]').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-view-preset') === state.activePreset);
+        });
+    }
+
+    function syncLegendUI(root) {
+        root.querySelectorAll('[data-select-part]').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-select-part') === state.selectedId);
+        });
     }
 
     function syncControlsUI(root) {
@@ -710,143 +942,88 @@
         if (toggleBtn) {
             toggleBtn.classList.toggle('is-exploded', isExploded);
             const icon = toggleBtn.querySelector('i');
-            if (icon) {
-                icon.className = `fa-solid ${isExploded ? 'fa-compress' : 'fa-layer-group'}`;
-            }
+            if (icon) icon.className = `fa-solid ${isExploded ? 'fa-compress' : 'fa-layer-group'}`;
         }
-        if (toggleLabel) {
-            toggleLabel.textContent = isExploded ? copy.btnAssemble : copy.btnExplode;
-        }
-        if (slider) {
-            slider.value = String(Math.round(state.targetExplode * 100));
-        }
-        if (sliderVal) {
-            sliderVal.textContent = `${Math.round(state.targetExplode * 100)}%`;
-        }
-    }
-
-    function applyPartHighlightClasses(root) {
-        const activeId = state.selectedId || state.hoveredId;
-        root.querySelectorAll('.anat-part').forEach((el) => {
-            const id = el.getAttribute('data-part-id');
-            const isSelected = state.selectedId === id;
-            const isHovered = state.hoveredId === id;
-            const isDimmed = Boolean(activeId && activeId !== id);
-            el.classList.toggle('is-selected', isSelected);
-            el.classList.toggle('is-hovered', isHovered);
-            el.classList.toggle('is-dimmed', isDimmed);
-        });
-
-        root.querySelectorAll('[data-select-part]').forEach((btn) => {
-            const id = btn.getAttribute('data-select-part');
-            btn.classList.toggle('active', state.selectedId === id);
-        });
+        if (toggleLabel) toggleLabel.textContent = isExploded ? copy.btnAssemble : copy.btnExplode;
+        if (slider) slider.value = String(Math.round(state.targetExplode * 100));
+        if (sliderVal) sliderVal.textContent = `${Math.round(state.targetExplode * 100)}%`;
     }
 
     function updateInspectorUI(root) {
         const panel = root.querySelector('#anatInspector');
+        const titleEl = root.querySelector('#anatInfoTitle');
+        const descEl = root.querySelector('#anatInfoDesc');
         if (!panel) return;
 
+        const focusId = state.hoveredId || state.selectedId;
         const specs = getPartSpecs();
-        const copy = getUiCopy();
-        const currentIdx = specs.findIndex((s) => s.id === state.selectedId);
+        const spec = specs.find((s) => s.id === focusId);
 
-        if (currentIdx === -1) {
-            panel.classList.remove('has-selection');
-            panel.innerHTML = `
-                <div class="anat-inspector-empty">
-                    <div class="anat-inspector-badge">04 KOMPONEN</div>
-                    <h3 class="anat-inspector-title">${copy.selectPromptTitle}</h3>
-                    <p class="anat-inspector-desc">${copy.selectPromptDesc}</p>
-                </div>
-            `;
+        if (!spec) {
+            panel.classList.remove('is-visible');
+            panel.setAttribute('aria-hidden', 'true');
             return;
         }
 
-        const spec = specs[currentIdx];
-        const nextSpec = specs[(currentIdx + 1) % specs.length];
-
-        panel.classList.add('has-selection');
-        panel.innerHTML = `
-            <div class="anat-inspector-card">
-                <div class="anat-inspector-head">
-                    <div class="anat-inspector-meta">
-                        <span class="anat-inspector-code">${spec.code} / 04</span>
-                        <span class="anat-inspector-tag">
-                            <span class="anat-legend-dot" style="background:${spec.swatch};"></span>
-                            ${spec.tag}
-                        </span>
-                    </div>
-                    <div class="anat-inspector-actions">
-                        <button type="button" class="anat-mini-btn" id="anatNextPartBtn">
-                            ${copy.nextPart} (${nextSpec.code}) &rarr;
-                        </button>
-                    </div>
-                </div>
-                <h3 class="anat-inspector-title">${spec.title}</h3>
-                <p class="anat-inspector-desc">${spec.desc}</p>
-            </div>
-        `;
-
-        const nextBtn = panel.querySelector('#anatNextPartBtn');
-        if (nextBtn) {
-            nextBtn.addEventListener('click', () => {
-                state.selectedId = nextSpec.id;
-                applyPartHighlightClasses(root);
-                updateInspectorUI(root);
-                updateReadout(root);
-                ensureLoopRunning(root);
-            });
-        }
+        if (titleEl) titleEl.textContent = spec.title;
+        if (descEl) descEl.textContent = spec.desc;
+        panel.classList.add('is-visible');
+        panel.setAttribute('aria-hidden', 'false');
     }
 
     function updateReadout(root) {
         const el = root.querySelector('#anatReadout');
         if (!el) return;
-        const copy = getUiCopy();
         const specs = getPartSpecs();
         const pct = Math.round(state.targetExplode * 100);
+        const yDeg = normDeg(state.yaw);
+        const pDeg = Math.round(state.pitch / DEG);
         const focusId = state.hoveredId || state.selectedId;
         if (focusId) {
             const spec = specs.find((s) => s.id === focusId);
             if (spec) {
-                el.textContent = `${spec.code} ${spec.shortLabel.toUpperCase()} · ${pct}%`;
+                el.textContent = `${spec.code} ${spec.shortLabel.toUpperCase()} · ${yDeg}°/${pDeg}°`;
                 return;
             }
         }
-        const status = pct === 0 ? copy.assembledStatus : (pct === 100 ? copy.explodedStatus : `${copy.explodedStatus} ${pct}%`);
-        el.textContent = `${status} · 4 KOMPONEN`;
+        el.textContent = `YAW ${yDeg}° · PITCH ${pDeg}° · ${pct}%`;
     }
 
     function ensureLoopRunning(root) {
         if (!state.rafId) {
             state.lastTime = performance.now();
-            startSpringLoop(root);
+            startAnimLoop(root);
         }
     }
 
-    function startSpringLoop(root) {
+    function startAnimLoop(root) {
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const step = (now) => {
             const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
             state.lastTime = now;
 
-            const partEls = root.querySelectorAll('.anat-part');
-            const guidesEl = root.querySelector('#anatGuides');
             let anyMoving = false;
-            let avgExplode = 0;
-
             const opening = state.targetExplode > 0.5;
             const stiffness = 175;
             const damping = 22;
 
-            state.assemblies.forEach((asm, idx) => {
-                const sp = state.springs[idx];
-                const el = partEls[idx];
-                if (!el) return;
+            // Smooth camera follow (exponential easing)
+            const camFollow = reducedMotion ? 1 : (1 - Math.exp(-12 * dt));
+            const dYaw = state.targetYaw - state.yaw;
+            const dPitch = state.targetPitch - state.pitch;
+            if (Math.abs(dYaw) > 0.0008 || Math.abs(dPitch) > 0.0008) {
+                state.yaw += dYaw * camFollow;
+                state.pitch += dPitch * camFollow;
+                anyMoving = true;
+            } else {
+                state.yaw = state.targetYaw;
+                state.pitch = state.targetPitch;
+            }
 
-                // Stagger delay: top-most lifts first when opening; bottom-most closes first when assembling
+            // Update assembly springs
+            ASSEMBLIES.forEach((asm, idx) => {
+                const sp = state.springs[idx];
                 let effectiveTarget = state.targetExplode;
                 if (!state.manualScrub && state.staggerStart > 0 && !reducedMotion) {
                     const order = opening ? (3 - idx) : idx;
@@ -887,17 +1064,10 @@
                         sp.liftVel = 0;
                     }
                 }
-
-                avgExplode += sp.pos;
-                const dz = sp.pos * asm.explodeZ + sp.lift;
-                const dyPx = -(dz * COS_E);
-                el.setAttribute('transform', `translate(0, ${dyPx.toFixed(2)})`);
             });
 
-            if (guidesEl) {
-                const norm = Math.max(0, Math.min(1, avgExplode / state.assemblies.length));
-                guidesEl.style.opacity = (norm * 0.75).toFixed(3);
-            }
+            render3DFrame(root);
+            updateReadout(root);
 
             if (anyMoving) {
                 state.rafId = requestAnimationFrame(step);
@@ -909,16 +1079,14 @@
         state.rafId = requestAnimationFrame(step);
     }
 
-    // Re-render copy when language toggles without losing current explode/selection state
     window.refreshLambangAnatomy = function () {
         const root = document.getElementById('lambangAnatomyRoot');
         if (!root) return;
         renderAnatomyShell(root);
         bindAnatomyEvents(root);
-        applyPartHighlightClasses(root);
+        render3DFrame(root);
         updateInspectorUI(root);
         updateReadout(root);
-        ensureLoopRunning(root);
     };
 
     window.initLambangAnatomy = initLambangAnatomy;

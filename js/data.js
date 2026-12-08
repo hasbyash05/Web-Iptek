@@ -43,15 +43,15 @@ const FOTO_WEBSITE = {
         ketua: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
     },
 
-    // C. FOTO SLIDER / BANNER UTAMA BERANDA (3 Slide Carousel)
+    // C. FOTO SLIDER / FOOTAGE LATAR BELAKANG (3 Foto Dokumentasi UKM IPTEK)
     heroBanner: [
-        "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80"
+        "img/lb-pelatihan.jpg?v=2",
+        "img/lb-makrab.jpg?v=2",
+        "img/lb-wisuda.jpg?v=2"
     ],
 
     // D. FOTO LOGO KABINET PANACEA
-    kabinet: "img/logo.jpg",
+    kabinet: "img/kabinet-panacea.jpg",
 
     // E. FOTO DEFAULT CADANGAN (Jika ada link foto artikel yang rusak/kosong)
     defaultImage: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80"
