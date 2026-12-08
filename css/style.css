@@ -1368,6 +1368,9 @@ main {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--bg-primary);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   --mx: 50%;
   --my: 50%;
 }

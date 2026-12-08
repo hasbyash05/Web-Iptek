@@ -42,6 +42,9 @@ body {
   background: var(--bg-primary);
   overflow: hidden;
   margin-bottom: 3rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   --mx: 50%;
   --my: 50%;
   --zone-hsl: 38, 72%, 56%;

@@ -168,15 +168,16 @@
         const frame = root.querySelector('#panStillFrame');
 
         if (stage && frame) {
-            let touchFadeTimer = null;
-            const updatePoint = (e, immediate = false) => {
-                if (touchFadeTimer) {
-                    clearTimeout(touchFadeTimer);
-                    touchFadeTimer = null;
-                }
+            let touchActive = false;
+            let touchStartTime = 0;
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let lockScroll = false;
+
+            const updatePoint = (clientX, clientY, immediate = false) => {
                 const rect = frame.getBoundingClientRect();
-                const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-                const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                const px = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+                const py = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
                 state.targetX = px;
                 state.targetY = py;
                 if (immediate) {
@@ -189,41 +190,69 @@
                 stage.classList.add('is-hovering');
             };
 
-            stage.addEventListener('pointerdown', (e) => {
-                updatePoint(e, e.pointerType === 'touch');
-            });
+            const checkTouchZone = (clientX, clientY) => {
+                const hit = document.elementFromPoint(clientX, clientY);
+                const zoneEl = hit ? hit.closest('.pan-hover-zone') : null;
+                const nextId = zoneEl ? zoneEl.getAttribute('data-zone') : null;
+                if (nextId !== state.activeZoneId) {
+                    showZoneInfo(root, nextId);
+                }
+            };
 
+            // Desktop mouse
             stage.addEventListener('pointermove', (e) => {
-                if (e.pointerType === 'touch' && e.buttons === 0) return;
-                updatePoint(e, false);
+                if (e.pointerType === 'touch') return;
+                updatePoint(e.clientX, e.clientY, false);
             });
 
-            stage.addEventListener('pointerleave', () => {
+            stage.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'touch') return;
                 state.isHoveringStage = false;
                 stage.classList.remove('is-hovering');
                 showZoneInfo(root, null);
             });
 
-            stage.addEventListener('pointerup', (e) => {
-                if (e.pointerType === 'touch') {
-                    touchFadeTimer = setTimeout(() => {
-                        state.isHoveringStage = false;
-                        stage.classList.remove('is-hovering');
-                    }, 1200);
-                }
-            });
+            // Mobile touch: press-hold & drag glides spotlight + live zone info like a desktop cursor
+            stage.addEventListener('touchstart', (e) => {
+                if (!e.touches || !e.touches.length) return;
+                const t = e.touches[0];
+                touchActive = true;
+                touchStartTime = Date.now();
+                touchStartX = t.clientX;
+                touchStartY = t.clientY;
+                lockScroll = false;
+                updatePoint(t.clientX, t.clientY, true);
+                checkTouchZone(t.clientX, t.clientY);
+            }, { passive: true });
 
-            stage.addEventListener('pointercancel', () => {
+            stage.addEventListener('touchmove', (e) => {
+                if (!touchActive || !e.touches || !e.touches.length) return;
+                const t = e.touches[0];
+                const dx = Math.abs(t.clientX - touchStartX);
+                const dy = Math.abs(t.clientY - touchStartY);
+                const heldMs = Date.now() - touchStartTime;
+
+                if (!lockScroll && (heldMs >= 140 || dx > dy)) {
+                    lockScroll = true;
+                }
+                if (lockScroll && e.cancelable) {
+                    e.preventDefault();
+                }
+                updatePoint(t.clientX, t.clientY, false);
+                checkTouchZone(t.clientX, t.clientY);
+            }, { passive: false });
+
+            const endTouch = () => {
+                if (!touchActive) return;
+                touchActive = false;
+                lockScroll = false;
                 state.isHoveringStage = false;
                 stage.classList.remove('is-hovering');
-            });
+                showZoneInfo(root, null);
+            };
 
-            // Tapping outside zones on touch devices dismisses info
-            stage.addEventListener('click', (e) => {
-                if (!e.target.closest('.pan-hover-zone')) {
-                    showZoneInfo(root, null);
-                }
-            });
+            stage.addEventListener('touchend', endTouch, { passive: true });
+            stage.addEventListener('touchcancel', endTouch, { passive: true });
         }
 
         root.querySelectorAll('.pan-hover-zone').forEach((zoneEl) => {

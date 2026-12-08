@@ -608,28 +608,8 @@ function renderProfilData() {
     if (visiText) visiText.textContent = isEn ? I18N_DICT.EN.dyn_visi : UKM_DATA.visiMisi.visi;
 
     const visiHero = document.getElementById('visiHeroStage');
-    if (visiHero && !visiHero.dataset.hoverBound) {
-        visiHero.dataset.hoverBound = '1';
-        const setVisiPoint = (e) => {
-            const rect = visiHero.getBoundingClientRect();
-            const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-            const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-            visiHero.style.setProperty('--mx', `${px.toFixed(1)}%`);
-            visiHero.style.setProperty('--my', `${py.toFixed(1)}%`);
-            visiHero.classList.add('is-hovering');
-        };
-        visiHero.addEventListener('pointerdown', setVisiPoint);
-        visiHero.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch' && e.buttons === 0) return;
-            setVisiPoint(e);
-        });
-        visiHero.addEventListener('pointerleave', () => visiHero.classList.remove('is-hovering'));
-        visiHero.addEventListener('pointerup', (e) => {
-            if (e.pointerType === 'touch') {
-                setTimeout(() => visiHero.classList.remove('is-hovering'), 900);
-            }
-        });
-        visiHero.addEventListener('pointercancel', () => visiHero.classList.remove('is-hovering'));
+    if (visiHero) {
+        attachSpotlightInteraction(visiHero);
     }
 
     const tujuanList = document.getElementById('tujuanList');
@@ -753,37 +733,82 @@ function buildDepGalleryRow(titleText, imgSrc, altText, fallbackImg, subLabel = 
     `;
 }
 
+/* --- Shared Mouse + Touch Press-Hold-Drag Color Spotlight Helper --- */
+function attachSpotlightInteraction(el, onPointMove = null, onEnd = null) {
+    if (!el || el.dataset.spotlightBound) return;
+    el.dataset.spotlightBound = '1';
+
+    let touchActive = false;
+    let touchStartTime = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let lockScroll = false;
+
+    const updateFromClient = (clientX, clientY) => {
+        const rect = el.getBoundingClientRect();
+        const px = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const py = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        el.style.setProperty('--mx', `${px.toFixed(1)}%`);
+        el.style.setProperty('--my', `${py.toFixed(1)}%`);
+        el.classList.add('is-hovering');
+        if (onPointMove) onPointMove(px, py, clientX, clientY);
+    };
+
+    // Desktop mouse
+    el.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        updateFromClient(e.clientX, e.clientY);
+    });
+    el.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
+        el.classList.remove('is-hovering');
+        if (onEnd) onEnd();
+    });
+
+    // Mobile touch: press-hold & drag acts like a live cursor
+    el.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        touchActive = true;
+        touchStartTime = Date.now();
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        lockScroll = false;
+        updateFromClient(t.clientX, t.clientY);
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+        if (!touchActive || !e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        const dx = Math.abs(t.clientX - touchStartX);
+        const dy = Math.abs(t.clientY - touchStartY);
+        const heldMs = Date.now() - touchStartTime;
+
+        // If user held >= 140ms OR dragged horizontally, lock scroll so finger glides freely like a cursor
+        if (!lockScroll && (heldMs >= 140 || dx > dy)) {
+            lockScroll = true;
+        }
+        if (lockScroll && e.cancelable) {
+            e.preventDefault();
+        }
+        updateFromClient(t.clientX, t.clientY);
+    }, { passive: false });
+
+    const endTouch = () => {
+        if (!touchActive) return;
+        touchActive = false;
+        lockScroll = false;
+        el.classList.remove('is-hovering');
+        if (onEnd) onEnd();
+    };
+
+    el.addEventListener('touchend', endTouch, { passive: true });
+    el.addEventListener('touchcancel', endTouch, { passive: true });
+}
+
 function bindDepPhotoHoverEvents(container) {
     container.querySelectorAll('.dep-photo-stage').forEach((stage) => {
-        let touchFadeTimer = null;
-        const setPoint = (e) => {
-            if (touchFadeTimer) {
-                clearTimeout(touchFadeTimer);
-                touchFadeTimer = null;
-            }
-            const rect = stage.getBoundingClientRect();
-            const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-            const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-            stage.style.setProperty('--mx', `${px.toFixed(1)}%`);
-            stage.style.setProperty('--my', `${py.toFixed(1)}%`);
-            stage.classList.add('is-hovering');
-        };
-        stage.addEventListener('pointerdown', setPoint);
-        stage.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch' && e.buttons === 0) return;
-            setPoint(e);
-        });
-        stage.addEventListener('pointerleave', () => {
-            stage.classList.remove('is-hovering');
-        });
-        stage.addEventListener('pointerup', (e) => {
-            if (e.pointerType === 'touch') {
-                touchFadeTimer = setTimeout(() => stage.classList.remove('is-hovering'), 900);
-            }
-        });
-        stage.addEventListener('pointercancel', () => {
-            stage.classList.remove('is-hovering');
-        });
+        attachSpotlightInteraction(stage);
     });
 }
 
