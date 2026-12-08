@@ -9,27 +9,9 @@
     // Anatomical hit zones mapped directly to img/panacea-3d-hero.jpg (16:9)
     // Coordinates are in image-normalized % (left, top, width, height)
     const ZONES = [
-        {
-            id: 'chalice',
-            artiIndex: 3, // Cawan & Tanaman Herbal
-            left: 27, top: 28, width: 17, height: 42,
-            hueColor: '42, 75%, 55%',
-            chromaFilter: 'saturate(1.75) contrast(1.05) brightness(1.02)'
-        },
-        {
-            id: 'goddess',
-            artiIndex: 2, // Siluet Dewi Panacea
-            left: 44, top: 8, width: 25, height: 86,
-            hueColor: '34, 65%, 60%',
-            chromaFilter: 'saturate(1.55) contrast(1.04) brightness(1.02)'
-        },
-        {
-            id: 'asclepius',
-            artiIndex: 4, // Tongkat & Ular Asclepius
-            left: 71, top: 20, width: 17, height: 76,
-            hueColor: '40, 72%, 54%',
-            chromaFilter: 'saturate(1.75) contrast(1.05) brightness(1.02)'
-        }
+        { id: 'chalice', artiIndex: 3, left: 27, top: 28, width: 17, height: 42 },
+        { id: 'goddess', artiIndex: 2, left: 44, top: 8, width: 25, height: 86 },
+        { id: 'asclepius', artiIndex: 4, left: 71, top: 20, width: 17, height: 76 }
     ];
 
     let state = {
@@ -153,8 +135,6 @@
         const infoEl = root.querySelector('#panHoverInfo');
         const titleEl = root.querySelector('#panHoverTitle');
         const descEl = root.querySelector('#panHoverDesc');
-        const chromaEl = root.querySelector('#panChromaImg');
-        const stageEl = root.querySelector('#panStage');
 
         if (!zoneId) {
             state.activeZoneId = null;
@@ -162,7 +142,6 @@
                 infoEl.classList.remove('is-visible');
                 infoEl.setAttribute('aria-hidden', 'true');
             }
-            if (stageEl) stageEl.style.setProperty('--zone-hsl', '34, 65%, 58%');
             return;
         }
 
@@ -177,8 +156,6 @@
 
         if (titleEl) titleEl.textContent = title;
         if (descEl) descEl.textContent = desc;
-        if (stageEl) stageEl.style.setProperty('--zone-hsl', zone.hueColor);
-        if (chromaEl) chromaEl.style.filter = zone.chromaFilter;
 
         if (infoEl) {
             infoEl.classList.add('is-visible');
@@ -191,19 +168,54 @@
         const frame = root.querySelector('#panStillFrame');
 
         if (stage && frame) {
-            stage.addEventListener('pointermove', (e) => {
-                if (e.pointerType === 'touch') return;
+            let touchFadeTimer = null;
+            const updatePoint = (e, immediate = false) => {
+                if (touchFadeTimer) {
+                    clearTimeout(touchFadeTimer);
+                    touchFadeTimer = null;
+                }
                 const rect = frame.getBoundingClientRect();
-                state.targetX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-                state.targetY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                state.targetX = px;
+                state.targetY = py;
+                if (immediate) {
+                    state.curX = px;
+                    state.curY = py;
+                    stage.style.setProperty('--mx', `${px.toFixed(2)}%`);
+                    stage.style.setProperty('--my', `${py.toFixed(2)}%`);
+                }
                 state.isHoveringStage = true;
                 stage.classList.add('is-hovering');
+            };
+
+            stage.addEventListener('pointerdown', (e) => {
+                updatePoint(e, e.pointerType === 'touch');
+            });
+
+            stage.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch' && e.buttons === 0) return;
+                updatePoint(e, false);
             });
 
             stage.addEventListener('pointerleave', () => {
                 state.isHoveringStage = false;
                 stage.classList.remove('is-hovering');
                 showZoneInfo(root, null);
+            });
+
+            stage.addEventListener('pointerup', (e) => {
+                if (e.pointerType === 'touch') {
+                    touchFadeTimer = setTimeout(() => {
+                        state.isHoveringStage = false;
+                        stage.classList.remove('is-hovering');
+                    }, 1200);
+                }
+            });
+
+            stage.addEventListener('pointercancel', () => {
+                state.isHoveringStage = false;
+                stage.classList.remove('is-hovering');
             });
 
             // Tapping outside zones on touch devices dismisses info

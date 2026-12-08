@@ -1384,35 +1384,29 @@ main {
 }
 
 .dep-photo-base {
-  filter: grayscale(100%) contrast(1.03);
+  filter: grayscale(100%);
 }
 
 .dep-photo-color {
   opacity: 0;
-  filter: saturate(1.25) contrast(1.03);
+  filter: none;
   -webkit-mask-image: radial-gradient(
-    circle 260px at var(--mx) var(--my),
+    circle clamp(110px, 24vw, 240px) at var(--mx) var(--my),
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.72) 45%,
+    rgba(0, 0, 0, 0.7) 44%,
     transparent 82%
   );
   mask-image: radial-gradient(
-    circle 260px at var(--mx) var(--my),
+    circle clamp(110px, 24vw, 240px) at var(--mx) var(--my),
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.72) 45%,
+    rgba(0, 0, 0, 0.7) 44%,
     transparent 82%
   );
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dep-photo-stage.is-hovering .dep-photo-color {
   opacity: 1;
-}
-
-.dep-photo-stage.is-touched .dep-photo-color {
-  opacity: 1;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
 /* Soft 4-edge feathered gradients melting into var(--bg-primary) — zero hard box border */

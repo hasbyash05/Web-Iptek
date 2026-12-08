@@ -66,24 +66,24 @@
 
 .lb-reel-color {
   opacity: 0;
-  filter: saturate(1.35) contrast(1.04);
+  filter: none;
   -webkit-mask-image: radial-gradient(
-    circle 280px at var(--mx) var(--my),
+    circle clamp(115px, 24vw, 260px) at var(--mx) var(--my),
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.75) 45%,
+    rgba(0, 0, 0, 0.72) 45%,
     transparent 82%
   );
   mask-image: radial-gradient(
-    circle 280px at var(--mx) var(--my),
+    circle clamp(115px, 24vw, 260px) at var(--mx) var(--my),
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.75) 45%,
+    rgba(0, 0, 0, 0.72) 45%,
     transparent 82%
   );
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lb-hero--interactive.is-hovering .lb-reel-color {
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 @keyframes lbReelCycle {

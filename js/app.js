@@ -610,18 +610,26 @@ function renderProfilData() {
     const visiHero = document.getElementById('visiHeroStage');
     if (visiHero && !visiHero.dataset.hoverBound) {
         visiHero.dataset.hoverBound = '1';
-        visiHero.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch') return;
+        const setVisiPoint = (e) => {
             const rect = visiHero.getBoundingClientRect();
             const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
             const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
             visiHero.style.setProperty('--mx', `${px.toFixed(1)}%`);
             visiHero.style.setProperty('--my', `${py.toFixed(1)}%`);
             visiHero.classList.add('is-hovering');
+        };
+        visiHero.addEventListener('pointerdown', setVisiPoint);
+        visiHero.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' && e.buttons === 0) return;
+            setVisiPoint(e);
         });
-        visiHero.addEventListener('pointerleave', () => {
-            visiHero.classList.remove('is-hovering');
+        visiHero.addEventListener('pointerleave', () => visiHero.classList.remove('is-hovering'));
+        visiHero.addEventListener('pointerup', (e) => {
+            if (e.pointerType === 'touch') {
+                setTimeout(() => visiHero.classList.remove('is-hovering'), 900);
+            }
         });
+        visiHero.addEventListener('pointercancel', () => visiHero.classList.remove('is-hovering'));
     }
 
     const tujuanList = document.getElementById('tujuanList');
@@ -747,20 +755,34 @@ function buildDepGalleryRow(titleText, imgSrc, altText, fallbackImg, subLabel = 
 
 function bindDepPhotoHoverEvents(container) {
     container.querySelectorAll('.dep-photo-stage').forEach((stage) => {
-        stage.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch') return;
+        let touchFadeTimer = null;
+        const setPoint = (e) => {
+            if (touchFadeTimer) {
+                clearTimeout(touchFadeTimer);
+                touchFadeTimer = null;
+            }
             const rect = stage.getBoundingClientRect();
             const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
             const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
             stage.style.setProperty('--mx', `${px.toFixed(1)}%`);
             stage.style.setProperty('--my', `${py.toFixed(1)}%`);
             stage.classList.add('is-hovering');
+        };
+        stage.addEventListener('pointerdown', setPoint);
+        stage.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' && e.buttons === 0) return;
+            setPoint(e);
         });
         stage.addEventListener('pointerleave', () => {
             stage.classList.remove('is-hovering');
         });
-        stage.addEventListener('click', () => {
-            stage.classList.toggle('is-touched');
+        stage.addEventListener('pointerup', (e) => {
+            if (e.pointerType === 'touch') {
+                touchFadeTimer = setTimeout(() => stage.classList.remove('is-hovering'), 900);
+            }
+        });
+        stage.addEventListener('pointercancel', () => {
+            stage.classList.remove('is-hovering');
         });
     });
 }
