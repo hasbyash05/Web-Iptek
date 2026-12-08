@@ -27,14 +27,14 @@ const FOTO_WEBSITE = {
     // A. FOTO PENGURUS & DIVISI KERJA (Muncul di Halaman Departemen)
     departemen: {
         pembina: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1200&q=80",
-        ketuaWakil: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+        ketuaWakil: "img/dep-ketua-wakil.jpg",
         sekretaris: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
-        bendahara: "https://images.unsplash.com/photo-1552581234-26160f608093?auto=format&fit=crop&w=1200&q=80",
-        operasional: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80",
-        kominfo: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80",
-        perlengkapan: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80",
-        humas: "https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?auto=format&fit=crop&w=1200&q=80",
-        anggota: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+        bendahara: "img/dep-bendahara.jpg",
+        operasional: "img/dep-operasional.jpg",
+        kominfo: "img/dep-kominfo.jpg",
+        perlengkapan: "img/dep-perlengkapan.jpg",
+        humas: "img/dep-humas.jpg",
+        anggota: "img/dep-anggota.jpg"
     },
 
     // B. FOTO SAMBUTAN (Muncul di Halaman Beranda & Profil)
