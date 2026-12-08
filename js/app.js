@@ -33,6 +33,7 @@ function resolveImageUrl(url) {
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    initLenisSmoothScroll();
     applyLanguage(getCurrentLang());
     renderProfilData();
     renderDepartemen();
@@ -66,6 +67,40 @@ document.addEventListener('DOMContentLoaded', () => {
 function initTheme() {
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('ukm_theme');
+}
+
+/* --- 1.5 Lenis Smooth Scroll Controller --- */
+let lenisInstance = null;
+
+function initLenisSmoothScroll() {
+    if (typeof Lenis === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    lenisInstance = new Lenis({
+        autoRaf: true,
+        lerp: 0.1,
+        smoothWheel: true,
+        anchors: true
+    });
+
+    window.lenis = lenisInstance;
+
+    lenisInstance.on('scroll', () => {
+        if (heroSequenceState && heroSequenceState.isTracking && heroSequenceState.updateScrollTarget) {
+            heroSequenceState.updateScrollTarget();
+        }
+    });
+}
+
+function smoothScrollToTop(immediate = false) {
+    if (lenisInstance) {
+        lenisInstance.resize();
+        lenisInstance.scrollTo(0, { immediate });
+    } else {
+        window.scrollTo({ top: 0, behavior: immediate ? 'auto' : 'smooth' });
+    }
 }
 
 /* --- Language / i18n Controller --- */
@@ -349,7 +384,7 @@ function switchTab(tabId) {
     }
 
     // Scroll to top smoothly
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
 }
 
 const isTouchOrCoarsePointer = () => {
@@ -431,7 +466,9 @@ function switchSubTab(subTabId, skipScroll = false) {
         content.classList.toggle('active', content.id === `sub-${subTabId}`);
     });
     if (!skipScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollToTop();
+    } else if (lenisInstance) {
+        lenisInstance.resize();
     }
 }
 
@@ -444,7 +481,9 @@ function switchDepSubTab(depId, skipScroll = false) {
         content.classList.toggle('active', content.id === `dep-sub-${depId}`);
     });
     if (!skipScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollToTop();
+    } else if (lenisInstance) {
+        lenisInstance.resize();
     }
 }
 
@@ -710,6 +749,8 @@ function renderArticles(category = 'all', searchKeyword = '') {
             btn.classList.remove('active');
         }
     });
+
+    if (lenisInstance) lenisInstance.resize();
 }
 
 
@@ -787,6 +828,7 @@ function openArticleModal(articleId) {
 
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
+    if (lenisInstance) lenisInstance.stop();
 }
 
 function closeArticleModal() {
@@ -794,6 +836,7 @@ function closeArticleModal() {
     if (modal) {
         modal.classList.remove('show');
         document.body.style.overflow = '';
+        if (lenisInstance) lenisInstance.start();
     }
 }
 
@@ -1035,7 +1078,9 @@ function initHeroImageSequence() {
 
     const updateScrollTarget = () => {
         const wrapper = document.getElementById('heroSequenceWrapper');
-        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const scrollY = (lenisInstance && typeof lenisInstance.scroll === 'number')
+            ? lenisInstance.scroll
+            : (window.scrollY || window.pageYOffset || 0);
         const maxScroll = wrapper ? Math.max(1, wrapper.offsetHeight - window.innerHeight) : (heroSection.offsetHeight || (window.innerHeight - 60));
         const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
         heroSequenceState.targetFrameIndex = Math.round(progress * (heroSequenceState.totalFrames - 1));

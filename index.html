@@ -100,7 +100,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=5.0">
+    <link rel="stylesheet" href="css/style.css?v=5.1">
 </head>
 
 <body>
@@ -134,7 +134,7 @@
         <!-- Monitorr-Daya Solid Nav Dropdown Overlay -->
         <div id="navOverlay" class="nav-dropdown-overlay" onmousemove="closeNavOverlay(false, event)" onclick="closeNavOverlay(true)">
             <button class="close-btn" onclick="closeNavOverlay(true)" aria-label="Tutup menu" type="button">&times;</button>
-            <div class="nav-overlay-content" onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
+            <div class="nav-overlay-content" data-lenis-prevent onmousemove="event.stopPropagation()" onclick="event.stopPropagation()">
                 <div class="nav-overlay-inner">
                     <div class="nav-left-group">
                         <span style="color: #86868b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px;" data-i18n="nav_explore">Jelajahi Web</span>
@@ -601,7 +601,7 @@
 
     <!-- Interactive Article Reader Modal -->
     <div id="articleModal" class="modal-overlay" tabindex="-1" aria-hidden="true">
-        <div class="card modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="card modal-content" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="modalTitle">
             <button class="modal-close" onclick="closeArticleModal()" aria-label="Tutup modal">&times;</button>
             <div id="modalBody" class="modal-body"></div>
         </div>
@@ -612,8 +612,9 @@
     </div>
 
     <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
     <script src="js/data.js?v=5.0"></script>
-    <script src="js/app.js?v=5.0"></script>
+    <script src="js/app.js?v=5.1"></script>
 </body>
 
 </html>
