@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initModalEvents();
     initHeroImageSequence();
     initVariableFontCursorProximity();
+    if (typeof initLambangAnatomy === 'function') initLambangAnatomy();
     document.addEventListener('click', (e) => {
         const ctaBtn = e.target.closest('[data-cta]');
         if (ctaBtn) {
@@ -333,6 +334,7 @@ window.applyLanguage = function (lang) {
     if (webBtnText) webBtnText.textContent = lang === 'ID' ? 'Bahasa Indonesia' : 'English';
 
     if (typeof renderProfilData === 'function') renderProfilData();
+    if (typeof refreshLambangAnatomy === 'function') refreshLambangAnatomy();
     if (typeof renderDepartemen === 'function') renderDepartemen();
     if (typeof renderArticles === 'function') renderArticles(typeof currentArticleCategory !== 'undefined' ? currentArticleCategory : 'all');
     if (typeof renderHomeLatestArticles === 'function') renderHomeLatestArticles();
