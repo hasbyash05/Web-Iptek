@@ -5,6 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IPTEK Stikes Semarang</title>
+    <script>
+        // Random 3-way Prodi Image Sequence Intro Router (for fresh visitors from Google/root)
+        (function () {
+            try {
+                var qs = window.location.search || '';
+                var hash = window.location.hash || '';
+                if (qs.indexOf('home=1') !== -1 || qs.indexOf('skip-intro=1') !== -1 || hash.length > 1) {
+                    sessionStorage.setItem('iptek_intro_seen', '1');
+                    if (qs.indexOf('home=1') !== -1 && window.history && window.history.replaceState) {
+                        window.history.replaceState(null, '', window.location.pathname + hash);
+                    }
+                    return;
+                }
+                var ua = navigator.userAgent || '';
+                if (navigator.webdriver || /bot|crawl|spider|slurp|googlebot|bingbot|duckduckbot|yandex/i.test(ua)) {
+                    return;
+                }
+                if (sessionStorage.getItem('iptek_intro_seen') === '1') {
+                    return;
+                }
+                var intros = ['experience.html', 'experience-k3.html', 'experience-alk.html'];
+                var rVal = (window.crypto && window.crypto.getRandomValues)
+                    ? (window.crypto.getRandomValues(new Uint32Array(1))[0] % intros.length)
+                    : Math.floor(Math.random() * intros.length);
+                window.location.replace(intros[rVal]);
+            } catch (e) {}
+        })();
+    </script>
     <!-- Favicon / Web Icon Bulat Transparan (Standar Google Search & Browser) -->
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" id="static-favicon-48" type="image/png" sizes="48x48" href="favicon-48.png">

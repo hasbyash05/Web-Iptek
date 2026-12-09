@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE K3 EXPERIENCE — Keselamatan &amp; Kesehatan Kerja · UKM IPTEK</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="css/exp-seq.css?v=2.0">
+</head>
+<body data-seq="k3" data-seq-dir="img/seq-k3" data-seq-count="356" data-seq-ext="webp">
+    <div class="sq-loader" id="sqLoader">
+        <span id="sqLoaderText">MEMUAT SEQUENCE K3 0%</span>
+        <div class="sq-loader-bar"><div class="sq-loader-fill" id="sqLoaderFill"></div></div>
+    </div>
+
+    <div class="sq-progress" id="sqProgress" aria-hidden="true"></div>
+    <div class="sq-film-grain" aria-hidden="true"></div>
+    <div class="sq-cursor" id="sqCursor" aria-hidden="true"></div>
+
+    <header class="sq-topbar">
+        <a href="index.html?home=1" class="sq-pill" aria-label="Kembali ke Beranda">
+            <span class="sq-dot"></span>
+            <span>KESELAMATAN &amp; KESEHATAN KERJA</span>
+        </a>
+        <div class="sq-top-actions">
+            <button type="button" class="sq-pill" id="sqAutoBtn" title="Putar otomatis (Space)">AUTO PLAY</button>
+            <button type="button" class="sq-pill" id="sqAudioBtn" title="Musik &amp; nada halus">SOUND: OFF</button>
+            <span class="sq-frame-readout" id="sqReadout">001 / 356</span>
+            <a href="index.html?home=1" class="sq-pill">WEB &nearr;</a>
+        </div>
+    </header>
+
+    <div class="sq-stage">
+        <canvas class="sq-canvas" id="sqCanvas"></canvas>
+        <div class="sq-spotlight" id="sqSpotlight" aria-hidden="true"></div>
+    </div>
+
+    <nav class="sq-rail" aria-label="Navigasi Babak Cerita K3">
+        <button type="button" class="sq-rail-item is-active" data-pos="0.06"><span class="sq-rail-label">01 · HELM KAMPUS</span><span class="sq-rail-dot"></span></button>
+        <button type="button" class="sq-rail-item" data-pos="0.34"><span class="sq-rail-label">02 · UKM IPTEK</span><span class="sq-rail-dot"></span></button>
+        <button type="button" class="sq-rail-item" data-pos="0.60"><span class="sq-rail-label">03 · PABRIK &amp; LOTO</span><span class="sq-rail-dot"></span></button>
+        <button type="button" class="sq-rail-item" data-pos="0.83"><span class="sq-rail-label">04 · ZERO ACCIDENT</span><span class="sq-rail-dot"></span></button>
+        <button type="button" class="sq-rail-item" data-pos="0.98"><span class="sq-rail-label">05 · GABUNG IPTEK</span><span class="sq-rail-dot"></span></button>
+    </nav>
+
+    <div class="sq-captions" aria-live="polite">
+        <div class="sq-cap" data-start="0.02" data-end="0.21">
+            <span class="sq-cap-tag">01 · HELM KUNING DI KAMPUS</span>
+            <p>Awalnya helm ini cuma kupakai di lab praktikum. Sampai akhirnya aku sadar—di lapangan nanti, ini yang menentukan orang pulang utuh atau tidak.</p>
+        </div>
+
+        <div class="sq-cap is-right" data-start="0.27" data-end="0.47">
+            <span class="sq-cap-tag">02 · UKM IPTEK STIKES SEMARANG</span>
+            <p>Di UKM IPTEK, ilmu K3 nggak berhenti di buku. Kami turun simulasi langsung, bikin riset K3, dan melatih insting memimpin tim di lomba nasional.</p>
+        </div>
+
+        <div class="sq-cap" data-start="0.53" data-end="0.72">
+            <span class="sq-cap-tag">03 · GARIS DEPAN INDUSTRI</span>
+            <p>Dari bangku kuliah ke proyek dan pabrik raksasa—berani mengunci bahaya sebelum sempat melukai siapa pun.</p>
+        </div>
+
+        <div class="sq-cap is-right" data-start="0.77" data-end="0.91">
+            <span class="sq-cap-tag">04 · ZERO ACCIDENT</span>
+            <p>Targetku sederhana: semua orang yang berangkat kerja pagi ini, pulang utuh sore nanti.</p>
+        </div>
+    </div>
+
+    <div class="sq-scroll-hint" id="sqHint">SCROLL PERLAHAN · TAHAN KLIK UNTUK FOKUS &darr;</div>
+
+    <section class="sq-finale" id="sqFinale" aria-label="Ajakan Gabung UKM IPTEK STIKES Semarang">
+        <span class="sq-finale-eyebrow">UKM IPTEK STIKES SEMARANG · KESELAMATAN &amp; KESEHATAN KERJA</span>
+        <h1 class="sq-finale-title">Siap jadi penjaga keselamatan masa depan?</h1>
+        <p class="sq-finale-sub">Asah insting lapangan, riset K3, kompetisi nasional, dan kepemimpinan tim bareng UKM IPTEK STIKES Semarang.</p>
+        <div class="sq-finale-btns">
+            <a href="index.html?home=1#kontak" class="sq-btn sq-btn--primary">GABUNG UKM IPTEK SEKARANG &rarr;</a>
+            <a href="index.html?home=1" class="sq-btn sq-btn--ghost">WEBSITE UTAMA</a>
+            <button type="button" class="sq-btn sq-btn--ghost" id="sqReplayBtn">ULANGI &uarr;</button>
+        </div>
+    </section>
+
+    <div class="sq-runway" aria-hidden="true"></div>
+
+    <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+    <script src="js/exp-seq.js?v=2.1"></script>
+</body>
+</html>
